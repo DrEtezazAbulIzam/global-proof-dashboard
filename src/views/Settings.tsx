@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alert, Box, Button, Card, CardContent, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from '@mui/material';
+import HistoryIcon from '@mui/icons-material/HistoryRounded';
 import { api, type Scoring } from '../api';
 import { useI18n } from '../i18n';
 
@@ -12,11 +13,13 @@ export default function Settings() {
   const [saved, setSaved] = useState<Scoring | null>(null);
   const [d, setD] = useState<Scoring | null>(null);
   const [msg, setMsg] = useState<'saved' | 'error' | ''>('');
-  useEffect(() => { api.scoring().then((x) => { setSaved(x); setD(x); }).catch(() => setMsg('error')); }, []);
+  const [hist, setHist] = useState<Awaited<ReturnType<typeof api.scoringHistory>>>([]);
+  const loadHist = () => api.scoringHistory().then(setHist).catch(() => {});
+  useEffect(() => { api.scoring().then((x) => { setSaved(x); setD(x); }).catch(() => setMsg('error')); loadHist(); }, []);
   if (!d) return msg === 'error' ? <Alert severity="error">{s.err.other}</Alert> : null;
 
   const dirty = JSON.stringify(d) !== JSON.stringify(saved);
-  const done = (x: Scoring) => { setSaved(x); setD(x); setMsg('saved'); setTimeout(() => setMsg(''), 2000); };
+  const done = (x: Scoring) => { setSaved(x); setD(x); setMsg('saved'); setTimeout(() => setMsg(''), 2000); loadHist(); };
   const num = (v: string, hi: number) => Math.min(hi, Math.max(0, Number(v) || 0));
   // worked example from the specification's numbers: 2000 words, 10 minor + 2 major + 1 critical
   const points = 10 * d.weights.minor + 2 * d.weights.major + d.weights.critical;
@@ -59,6 +62,31 @@ export default function Settings() {
           <Button variant="contained" disabled={!dirty} data-testid="save"
             onClick={() => api.setScoring(d).then(done).catch(() => setMsg('error'))}>{s.save}</Button>
           <Button data-testid="reset" onClick={() => api.resetScoring().then(done).catch(() => setMsg('error'))}>{s.resetSpec}</Button>
+        </Stack>
+      </CardContent></Card>
+
+      <Card><CardContent>
+        <Typography variant="h6" sx={{ mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}><HistoryIcon color="primary" />{s.history}</Typography>
+        {hist.length === 0 && <Typography color="text.secondary">{s.empty}</Typography>}
+        <Stack spacing={1} data-testid="history">
+          {hist.map((h) => (
+            <Box key={h.id} sx={{ p: 1.5, borderRadius: '12px', bgcolor: 'action.hover' }}>
+              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                <bdi>{new Date(h.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</bdi>
+                {' · '}{h.action === 'reset' ? s.histReset : s.histSet}{h.by ? ` · ${s.by} ${h.by}` : ''}
+              </Typography>
+              {h.value && (
+                <Typography variant="body2">
+                  {SEVS.map((k) => `${s.severity[k]} ${h.value!.weights[k]}`).join(' · ')}
+                  {' — '}{fill(s.formula, { per: h.value.per })}{' — '}{s.passScore} {h.value.passScore}
+                  {h.value.allow_user !== undefined && ` — ${h.value.allow_user ? s.open_ : s.locked}`}
+                </Typography>
+              )}
+              {h.value && (
+                <Button size="small" sx={{ mt: 0.5, minHeight: 30 }} onClick={() => setD({ ...h.value!, allow_user: h.value!.allow_user ?? true } as Scoring)}>{s.useValues}</Button>
+              )}
+            </Box>
+          ))}
         </Stack>
       </CardContent></Card>
     </Stack>

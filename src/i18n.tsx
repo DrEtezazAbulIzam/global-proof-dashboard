@@ -4,8 +4,9 @@ import { load, save } from './storage';
 /** Dashboard strings in Arabic (neutral, formal), English and Turkish. */
 const ar = {
   title: 'لوحة الإدارة',
+  deletedBy: 'حذفه صاحبه', restoreAccount: 'استعادة الحساب', useValues: 'استخدام هذه القيم', deletedUsers: 'حسابات محذوفة', history: 'سجل التعديلات', histSet: 'تعديل', histReset: 'العودة إلى قيم المواصفة', by: 'بواسطة', locked: 'التعديل للمستخدمين مقفل', open_: 'التعديل للمستخدمين مسموح',
   settings: 'الإعدادات', scoringTitle: 'طريقة حساب درجة الجودة',
-  scoringHint: 'هذا هو الإعداد الافتراضي لكل المستخدمين على الويب والتطبيق، ويُطبَّق فوراً دون تحديث التطبيق. تُطبع القيم المستخدمة على كل تقرير وفي صفحة التحقق منه.',
+  scoringHint: 'هذا هو الإعداد الافتراضي لكل المستخدمين على الويب والتطبيق، ويُطبَّق فوراً دون تحديث التطبيق. الدرجة مؤشّر مقترح يظهر للمراجع فقط، ولا يُطبع في التقرير ولا في صفحة التحقق.',
   weights: 'أوزان الخطورة', perLabel: 'تُحسب النقاط لكل', per100: '100 كلمة', per1000: '1000 كلمة', passScore: 'أدنى درجة للنجاح',
   formula: 'الدرجة = 100 − (مجموع الأوزان × {per} ÷ عدد الكلمات)', allowUser: 'السماح لكل مستخدم بتعديل الإعداد لحسابه',
   allowUserHint: 'عند الإيقاف يلتزم الجميع بهذا الإعداد.', save: 'حفظ', resetSpec: 'العودة إلى قيم المواصفة',
@@ -43,8 +44,9 @@ type Strings = typeof ar;
 
 const en: Strings = {
   title: 'Admin dashboard',
+  deletedBy: 'Deleted by its owner', restoreAccount: 'Restore account', useValues: 'Use these values', deletedUsers: 'Deleted accounts', history: 'Change history', histSet: 'Changed', histReset: 'Back to the specification', by: 'by', locked: 'Users may not change it', open_: 'Users may change it',
   settings: 'Settings', scoringTitle: 'How the quality score is computed',
-  scoringHint: 'This is the default for every user on the web and in the apps, applied at once without an app update. The values used are printed on every report and its verification page.',
+  scoringHint: 'This is the default for every user on the web and in the apps, applied at once without an app update. The score is a suggested indicator for the reviewer only; it is not printed on the report or shown on the verification page.',
   weights: 'Severity weights', perLabel: 'Points are counted per', per100: '100 words', per1000: '1,000 words', passScore: 'Lowest passing score',
   formula: 'Score = 100 − (sum of weights × {per} ÷ words)', allowUser: 'Let each user change the setting for their own account',
   allowUserHint: 'When off, everyone uses this setting.', save: 'Save', resetSpec: 'Back to the specification values',
@@ -81,8 +83,9 @@ const en: Strings = {
 
 const tr: Strings = {
   title: 'Yönetim paneli',
+  deletedBy: 'Sahibi tarafından silindi', restoreAccount: 'Hesabı geri yükle', useValues: 'Bu değerleri kullan', deletedUsers: 'Silinmiş hesaplar', history: 'Değişiklik geçmişi', histSet: 'Değiştirildi', histReset: 'Şartnameye dönüldü', by: 'yapan', locked: 'Kullanıcılar değiştiremez', open_: 'Kullanıcılar değiştirebilir',
   settings: 'Ayarlar', scoringTitle: 'Kalite puanının hesaplanması',
-  scoringHint: 'Bu, web ve uygulamalardaki tüm kullanıcılar için varsayılandır ve uygulama güncellemesi olmadan hemen uygulanır. Kullanılan değerler her rapora ve doğrulama sayfasına yazılır.',
+  scoringHint: 'Bu, web ve uygulamalardaki tüm kullanıcılar için varsayılandır ve uygulama güncellemesi olmadan hemen uygulanır. Puan yalnızca denetçi için önerilen bir göstergedir; rapora ve doğrulama sayfasına yazılmaz.',
   weights: 'Önem ağırlıkları', perLabel: 'Puanlar şu kadar sözcük başına', per100: '100 sözcük', per1000: '1.000 sözcük', passScore: 'En düşük geçme puanı',
   formula: 'Puan = 100 − (ağırlık toplamı × {per} ÷ sözcük sayısı)', allowUser: 'Her kullanıcı kendi hesabı için değiştirebilsin',
   allowUserHint: 'Kapalıyken herkes bu ayarı kullanır.', save: 'Kaydet', resetSpec: 'Şartname değerlerine dön',

@@ -11,9 +11,13 @@ export default function Users({ me }: { me: User }) {
   const [busy, setBusy] = useState<number | null>(null);
   const search = useCallback((q: string) => { api.users(q).then(setRows).catch(() => setRows([])); }, []);
 
-  const update = async (u: AdminUser, body: { disabled?: boolean; role?: 'user' | 'admin' }) => {
+  const update = async (u: AdminUser, body: { disabled?: boolean; role?: 'user' | 'admin'; restore?: boolean }) => {
     setBusy(u.id);
-    try { await api.updateUser(u.id, body); setRows((xs) => xs?.map((x) => (x.id === u.id ? { ...x, ...body } : x)) ?? null); }
+    try {
+      await api.updateUser(u.id, body);
+      const { restore, ...rest } = body;
+      setRows((xs) => xs?.map((x) => (x.id === u.id ? { ...x, ...rest, ...(restore ? { deleted_at: null } : {}) } : x)) ?? null);
+    }
     finally { setBusy(null); }
   };
 
@@ -32,6 +36,7 @@ export default function Users({ me }: { me: User }) {
                   <Typography sx={{ fontWeight: 800 }}>{u.name || '—'}</Typography>
                   {u.role === 'admin' && <Chip size="small" color="secondary" label={s.admin} />}
                   {u.disabled && <Chip size="small" color="error" label={s.disabled} />}
+                  {u.deleted_at && <Chip size="small" color="warning" label={`${s.deletedBy} · ${date(u.deleted_at)}`} data-testid="deleted-chip" />}
                   {!u.email_verified && <Chip size="small" variant="outlined" label={s.notVerified} />}
                 </Stack>
                 <Typography variant="body2" color="text.secondary" dir="ltr" sx={{ textAlign: 'start' }}>{u.email}</Typography>
@@ -40,7 +45,10 @@ export default function Users({ me }: { me: User }) {
                 </Typography>
               </Box>
               {u.id !== me.id && (
-                <Stack direction="row" spacing={1}>
+                <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
+                  {u.deleted_at && (
+                    <Button size="small" variant="contained" disabled={busy === u.id} onClick={() => update(u, { restore: true })} data-testid="restore-account">{s.restoreAccount}</Button>
+                  )}
                   <Button size="small" variant="outlined" color={u.disabled ? 'primary' : 'error'} disabled={busy === u.id}
                     onClick={() => update(u, { disabled: !u.disabled })} data-testid="toggle-disabled">
                     {u.disabled ? s.enable : s.disable}
