@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Box, InputAdornment, TextField, ToggleButton, ToggleButtonGroup, Typography, alpha } from '@mui/material';
+import { Box, Button, InputAdornment, Menu, MenuItem, TextField, Typography, alpha } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMoreRounded';
+import CheckIcon from '@mui/icons-material/CheckRounded';
 import SearchIcon from '@mui/icons-material/SearchRounded';
 import { LANGS, useI18n, type Lang } from '../i18n';
 
@@ -47,9 +49,30 @@ export function Empty() {
 /** Language switch: three buttons, the current one selected. */
 export function LangSwitch() {
   const { lang, setLang } = useI18n();
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const rtl = lang === 'ar';
   return (
-    <ToggleButtonGroup exclusive size="small" value={lang} onChange={(_, v) => v && setLang(v)} sx={{ '& .MuiToggleButton-root': { px: 1.6, borderRadius: 999, textTransform: 'none' } }}>
-      {(Object.keys(LANGS) as Lang[]).map((l) => <ToggleButton key={l} value={l} data-testid={`lang-${l}`}>{LANGS[l].name}</ToggleButton>)}
-    </ToggleButtonGroup>
+    <>
+      <Button variant="outlined" color="inherit" onClick={(e) => setAnchor(e.currentTarget)} data-testid="lang-menu"
+        startIcon={<Flag lang={lang} />} endIcon={<ExpandMoreIcon />} sx={{ borderRadius: 999, textTransform: 'none', borderColor: 'divider', fontWeight: 700 }}>
+        {LANGS[lang].name}
+      </Button>
+      <Menu anchorEl={anchor} open={!!anchor} onClose={() => setAnchor(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: rtl ? 'right' : 'left' }} transformOrigin={{ vertical: 'top', horizontal: rtl ? 'right' : 'left' }}
+        slotProps={{ paper: { sx: { minWidth: 160, borderRadius: '14px' } } }}>
+        {(Object.keys(LANGS) as Lang[]).map((l) => (
+          <MenuItem key={l} selected={l === lang} lang={l} data-testid={`lang-${l}`} sx={{ gap: 1, fontWeight: l === lang ? 700 : 500 }}
+            onClick={() => { setLang(l); setAnchor(null); }}>
+            <Box sx={{ width: 18, display: 'grid', placeItems: 'center' }}>{l === lang && <CheckIcon fontSize="small" color="primary" />}</Box>
+            <Flag lang={l} />{LANGS[l].name}
+          </MenuItem>
+        ))}
+      </Menu>
+    </>
   );
+}
+
+/** Small flag next to a language name. */
+function Flag({ lang }: { lang: Lang }) {
+  return <Box component="img" src={`${import.meta.env.BASE_URL}flags/${lang}.svg`} alt="" sx={{ width: 22, height: 15, borderRadius: '3px', objectFit: 'cover', boxShadow: '0 0 0 1px rgba(0,0,0,.12)', flexShrink: 0 }} />;
 }

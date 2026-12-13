@@ -11,12 +11,13 @@ export default function Users({ me }: { me: User }) {
   const [busy, setBusy] = useState<number | null>(null);
   const search = useCallback((q: string) => { api.users(q).then(setRows).catch(() => setRows([])); }, []);
 
-  const update = async (u: AdminUser, body: { disabled?: boolean; role?: 'user' | 'admin'; restore?: boolean; approved?: boolean }) => {
+  const update = async (u: AdminUser, body: { disabled?: boolean; role?: 'user' | 'admin'; restore?: boolean; approved?: boolean; reject?: boolean }) => {
     setBusy(u.id);
     try {
       await api.updateUser(u.id, body);
-      const { restore, ...rest } = body;
-      setRows((xs) => xs?.map((x) => (x.id === u.id ? { ...x, ...rest, ...(restore ? { deleted_at: null } : {}) } : x)) ?? null);
+      const { restore, reject, ...rest } = body;
+      const extra = { ...(restore ? { deleted_at: null } : {}), ...(reject ? { approved: false, disabled: true } : {}), ...(body.approved ? { disabled: false } : {}) };
+      setRows((xs) => xs?.map((x) => (x.id === u.id ? { ...x, ...rest, ...extra } : x)) ?? null);
     }
     finally { setBusy(null); }
   };
@@ -35,10 +36,11 @@ export default function Users({ me }: { me: User }) {
                 <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                   <Typography sx={{ fontWeight: 800 }}>{u.name || '—'}</Typography>
                   {u.role === 'admin' && <Chip size="small" color="secondary" label={s.admin} />}
-                  {u.disabled && <Chip size="small" color="error" label={s.disabled} />}
+                  {u.disabled && u.approved && <Chip size="small" color="error" label={s.disabled} />}
                   {u.deleted_at && <Chip size="small" color="warning" label={`${s.deletedBy} · ${date(u.deleted_at)}`} data-testid="deleted-chip" />}
                   {!u.email_verified && <Chip size="small" variant="outlined" label={s.notVerified} />}
-                  {!u.approved && !u.deleted_at && <Chip size="small" color="info" label={s.pending} data-testid="pending-chip" />}
+                  {!u.approved && !u.disabled && !u.deleted_at && <Chip size="small" color="info" label={s.pending} data-testid="pending-chip" />}
+                  {!u.approved && u.disabled && <Chip size="small" color="error" label={s.rejected} data-testid="rejected-chip" />}
                 </Stack>
                 <Typography variant="body2" color="text.secondary" dir="ltr" sx={{ textAlign: 'start' }}>{u.email}</Typography>
                 <Typography variant="caption" color="text.secondary">
@@ -50,13 +52,16 @@ export default function Users({ me }: { me: User }) {
                   {!u.approved && !u.deleted_at && (
                     <Button size="small" variant="contained" color="secondary" disabled={busy === u.id} onClick={() => update(u, { approved: true })} data-testid="approve">{s.approve}</Button>
                   )}
+                  {!u.approved && !u.disabled && !u.deleted_at && (
+                    <Button size="small" variant="outlined" color="error" disabled={busy === u.id} onClick={() => update(u, { reject: true })} data-testid="reject">{s.reject}</Button>
+                  )}
                   {u.deleted_at && (
                     <Button size="small" variant="contained" disabled={busy === u.id} onClick={() => update(u, { restore: true })} data-testid="restore-account">{s.restoreAccount}</Button>
                   )}
-                  <Button size="small" variant="outlined" color={u.disabled ? 'primary' : 'error'} disabled={busy === u.id}
+                  {u.approved && <Button size="small" variant="outlined" color={u.disabled ? 'primary' : 'error'} disabled={busy === u.id}
                     onClick={() => update(u, { disabled: !u.disabled })} data-testid="toggle-disabled">
                     {u.disabled ? s.enable : s.disable}
-                  </Button>
+                  </Button>}
                   <Button size="small" disabled={busy === u.id} onClick={() => update(u, { role: u.role === 'admin' ? 'user' : 'admin' })} data-testid="toggle-admin">
                     {u.role === 'admin' ? s.removeAdmin : s.makeAdmin}
                   </Button>
