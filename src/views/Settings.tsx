@@ -4,6 +4,7 @@ import HistoryIcon from '@mui/icons-material/HistoryRounded';
 import { api, type ReportSettings, type Scoring } from '../api';
 import { useI18n } from '../i18n';
 import LetterheadCard from './LetterheadCard';
+import ContactCard from './ContactCard';
 
 const SEVS = ['critical', 'major', 'minor', 'neutral'] as const;
 const fill = (t: string, p: Record<string, string | number>) => t.replace(/\{(\w+)\}/g, (_, k) => String(p[k] ?? ''));
@@ -81,6 +82,8 @@ export default function Settings() {
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{acc.approval ? s.approvalOn : s.approvalOff}</Typography>
         </CardContent></Card>
       )}
+
+      <ContactCard />
 
       <LetterheadCard />
 
