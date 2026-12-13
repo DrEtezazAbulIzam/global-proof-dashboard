@@ -4,6 +4,7 @@ import { load, save } from './storage';
 /** Dashboard strings in Arabic (neutral, formal), English and Turkish. */
 const ar = {
   title: 'لوحة الإدارة',
+  lhTitle: 'الترويسة الافتراضية للتقارير', lhHint: 'تظهر في تقارير كل المستخدمين الذين لم يغيّروها، ويمكن لكل مستخدم تعديل ترويسته من حسابه.', lhCustom: 'مخصّصة', lhBuiltIn: 'جامعة حلب (المدمجة)', lhChangeLogo: 'تغيير الشعار', lhNoLogo: 'بلا شعار', lhName: 'اسم الجهة', lhName2: 'السطر الثاني (مثلاً الاسم بالعربية)', lhUnit: 'الكلية / القسم', lhReset: 'العودة إلى ترويسة جامعة حلب',
   accountsTitle: 'الحسابات الجديدة', approvalSwitch: 'تفعيل الحسابات الجديدة بموافقة الإدارة فقط', approvalOn: 'كل حساب جديد ينتظر الموافقة أو الرفض من قائمة المستخدمين، ويصل صاحبه بريد إلكتروني تلقائي بالنتيجة.', approvalOff: 'يُفعَّل كل حساب جديد مباشرة بعد تأكيد البريد الإلكتروني.', pending: 'بانتظار الموافقة', approve: 'موافقة', reject: 'رفض', rejected: 'مرفوض', pendingUsers: 'بانتظار الموافقة',
   reportTitle: 'خيارات التقرير', qrDefault: 'إظهار رمز التحقق (QR) في التقارير', qrHint: 'يُمكّن رمز QR مَن يستلم التقرير من التحقق من صحته عبر هاتفه.', qrAllowUser: 'السماح لكل مستخدم بإظهار الرمز أو إخفائه', qrAllowUserHint: 'عند الإيقاف يلتزم الجميع بهذا الخيار.',
   deletedBy: 'حذفه صاحبه', restoreAccount: 'استعادة الحساب', useValues: 'استخدام هذه القيم', deletedUsers: 'حسابات محذوفة', history: 'سجل التعديلات', histSet: 'تعديل', histReset: 'العودة إلى قيم المواصفة', by: 'بواسطة', locked: 'التعديل للمستخدمين مقفل', open_: 'التعديل للمستخدمين مسموح',
@@ -46,6 +47,7 @@ type Strings = typeof ar;
 
 const en: Strings = {
   title: 'Admin dashboard',
+  lhTitle: 'Default report letterhead', lhHint: 'Shown on the reports of every user who has not changed it; each user can edit their own letterhead in their account.', lhCustom: 'Custom', lhBuiltIn: 'University of Aleppo (built in)', lhChangeLogo: 'Change logo', lhNoLogo: 'No logo', lhName: 'Institution name', lhName2: 'Second line (e.g. name in Arabic)', lhUnit: 'Faculty / department', lhReset: 'Back to the University of Aleppo letterhead',
   accountsTitle: 'New accounts', approvalSwitch: 'New accounts need the administration’s approval', approvalOn: 'Each new account waits in the users list to be approved or rejected; its owner gets an automatic email with the result.', approvalOff: 'Each new account is active as soon as its email is confirmed.', pending: 'Waiting for approval', approve: 'Approve', reject: 'Reject', rejected: 'Rejected', pendingUsers: 'Waiting for approval',
   reportTitle: 'Report options', qrDefault: 'Show the verification QR code on reports', qrHint: 'The QR code lets anyone who receives a report check that it is genuine with a phone.', qrAllowUser: 'Let each user show or hide the code', qrAllowUserHint: 'When off, everyone uses this option.',
   deletedBy: 'Deleted by its owner', restoreAccount: 'Restore account', useValues: 'Use these values', deletedUsers: 'Deleted accounts', history: 'Change history', histSet: 'Changed', histReset: 'Back to the specification', by: 'by', locked: 'Users may not change it', open_: 'Users may change it',
@@ -87,6 +89,7 @@ const en: Strings = {
 
 const tr: Strings = {
   title: 'Yönetim paneli',
+  lhTitle: 'Varsayılan rapor antetli başlığı', lhHint: 'Değiştirmemiş tüm kullanıcıların raporlarında görünür; her kullanıcı kendi başlığını hesabından düzenleyebilir.', lhCustom: 'Özel', lhBuiltIn: 'Halep Üniversitesi (yerleşik)', lhChangeLogo: 'Logoyu değiştir', lhNoLogo: 'Logo yok', lhName: 'Kurum adı', lhName2: 'İkinci satır (ör. Arapça ad)', lhUnit: 'Fakülte / bölüm', lhReset: 'Halep Üniversitesi başlığına dön',
   accountsTitle: 'Yeni hesaplar', approvalSwitch: 'Yeni hesaplar yönetim onayı gerektirsin', approvalOn: 'Her yeni hesap kullanıcı listesinde onay veya ret bekler; sonuç sahibine otomatik e-postayla bildirilir.', approvalOff: 'Her yeni hesap, e-posta doğrulanınca hemen etkinleşir.', pending: 'Onay bekliyor', approve: 'Onayla', reject: 'Reddet', rejected: 'Reddedildi', pendingUsers: 'Onay bekleyen',
   reportTitle: 'Rapor seçenekleri', qrDefault: 'Raporlarda doğrulama QR kodunu göster', qrHint: 'QR kodu, raporu alan herkesin raporun gerçek olduğunu telefonla doğrulamasını sağlar.', qrAllowUser: 'Her kullanıcı kodu gösterip gizleyebilsin', qrAllowUserHint: 'Kapalıyken herkes bu seçeneği kullanır.',
   deletedBy: 'Sahibi tarafından silindi', restoreAccount: 'Hesabı geri yükle', useValues: 'Bu değerleri kullan', deletedUsers: 'Silinmiş hesaplar', history: 'Değişiklik geçmişi', histSet: 'Değiştirildi', histReset: 'Şartnameye dönüldü', by: 'yapan', locked: 'Kullanıcılar değiştiremez', open_: 'Kullanıcılar değiştirebilir',

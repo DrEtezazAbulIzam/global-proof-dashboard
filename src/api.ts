@@ -21,6 +21,8 @@ export interface AdminReport {
   report_date: string; score: number; passed: boolean; created_at: string; revoked: boolean; verify_url: string;
   user_email: string;
 }
+/** logo: data URL, "" for none, null for the built-in one */
+export interface Letterhead { logo: string | null; name: string; name2: string; unit: string }
 export interface ReportSettings { qr: boolean; allow_user: boolean }
 export interface Scoring {
   weights: { critical: number; major: number; minor: number; neutral: number };
@@ -120,6 +122,9 @@ export const api = {
   resetScoring: () => call<Scoring>('/admin/settings/scoring', { method: 'DELETE' }),
   report: () => call<ReportSettings>('/settings/report'),
   accounts: () => call<{ approval: boolean }>('/settings/accounts'),
+  letterhead: () => call<{ letterhead: Letterhead | null }>('/settings/letterhead'),
+  setLetterhead: (l: Letterhead) => call<{ letterhead: Letterhead | null }>('/admin/settings/letterhead', json('PUT', l)),
+  resetLetterhead: () => call<{ letterhead: Letterhead | null }>('/admin/settings/letterhead', { method: 'DELETE' }),
   setAccounts: (a: { approval: boolean }) => call<{ approval: boolean }>('/admin/settings/accounts', json('PUT', a)),
   setReport: (r: ReportSettings) => call<ReportSettings>('/admin/settings/report', json('PUT', r)),
   tickets: () => call<Ticket[]>('/admin/tickets'),
