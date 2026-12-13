@@ -11,7 +11,7 @@ export default function Users({ me }: { me: User }) {
   const [busy, setBusy] = useState<number | null>(null);
   const search = useCallback((q: string) => { api.users(q).then(setRows).catch(() => setRows([])); }, []);
 
-  const update = async (u: AdminUser, body: { disabled?: boolean; role?: 'user' | 'admin'; restore?: boolean }) => {
+  const update = async (u: AdminUser, body: { disabled?: boolean; role?: 'user' | 'admin'; restore?: boolean; approved?: boolean }) => {
     setBusy(u.id);
     try {
       await api.updateUser(u.id, body);
@@ -38,6 +38,7 @@ export default function Users({ me }: { me: User }) {
                   {u.disabled && <Chip size="small" color="error" label={s.disabled} />}
                   {u.deleted_at && <Chip size="small" color="warning" label={`${s.deletedBy} · ${date(u.deleted_at)}`} data-testid="deleted-chip" />}
                   {!u.email_verified && <Chip size="small" variant="outlined" label={s.notVerified} />}
+                  {!u.approved && !u.deleted_at && <Chip size="small" color="info" label={s.pending} data-testid="pending-chip" />}
                 </Stack>
                 <Typography variant="body2" color="text.secondary" dir="ltr" sx={{ textAlign: 'start' }}>{u.email}</Typography>
                 <Typography variant="caption" color="text.secondary">
@@ -46,6 +47,9 @@ export default function Users({ me }: { me: User }) {
               </Box>
               {u.id !== me.id && (
                 <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
+                  {!u.approved && !u.deleted_at && (
+                    <Button size="small" variant="contained" color="secondary" disabled={busy === u.id} onClick={() => update(u, { approved: true })} data-testid="approve">{s.approve}</Button>
+                  )}
                   {u.deleted_at && (
                     <Button size="small" variant="contained" disabled={busy === u.id} onClick={() => update(u, { restore: true })} data-testid="restore-account">{s.restoreAccount}</Button>
                   )}

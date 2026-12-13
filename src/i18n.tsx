@@ -4,6 +4,7 @@ import { load, save } from './storage';
 /** Dashboard strings in Arabic (neutral, formal), English and Turkish. */
 const ar = {
   title: 'لوحة الإدارة',
+  accountsTitle: 'الحسابات الجديدة', approvalSwitch: 'تفعيل الحسابات الجديدة بموافقة الإدارة فقط', approvalOn: 'كل حساب جديد ينتظر الموافقة من قائمة المستخدمين، ويصل صاحبه بريد إلكتروني عند تفعيله.', approvalOff: 'يُفعَّل كل حساب جديد مباشرة بعد تأكيد البريد الإلكتروني.', pending: 'بانتظار الموافقة', approve: 'موافقة', pendingUsers: 'بانتظار الموافقة',
   reportTitle: 'خيارات التقرير', qrDefault: 'إظهار رمز التحقق (QR) في التقارير', qrHint: 'يُمكّن رمز QR مَن يستلم التقرير من التحقق من صحته عبر هاتفه.', qrAllowUser: 'السماح لكل مستخدم بإظهار الرمز أو إخفائه', qrAllowUserHint: 'عند الإيقاف يلتزم الجميع بهذا الخيار.',
   deletedBy: 'حذفه صاحبه', restoreAccount: 'استعادة الحساب', useValues: 'استخدام هذه القيم', deletedUsers: 'حسابات محذوفة', history: 'سجل التعديلات', histSet: 'تعديل', histReset: 'العودة إلى قيم المواصفة', by: 'بواسطة', locked: 'التعديل للمستخدمين مقفل', open_: 'التعديل للمستخدمين مسموح',
   settings: 'الإعدادات', scoringTitle: 'طريقة حساب درجة الجودة',
@@ -45,6 +46,7 @@ type Strings = typeof ar;
 
 const en: Strings = {
   title: 'Admin dashboard',
+  accountsTitle: 'New accounts', approvalSwitch: 'New accounts need the administration’s approval', approvalOn: 'Each new account waits for approval in the users list; its owner gets an email when it is active.', approvalOff: 'Each new account is active as soon as its email is confirmed.', pending: 'Waiting for approval', approve: 'Approve', pendingUsers: 'Waiting for approval',
   reportTitle: 'Report options', qrDefault: 'Show the verification QR code on reports', qrHint: 'The QR code lets anyone who receives a report check that it is genuine with a phone.', qrAllowUser: 'Let each user show or hide the code', qrAllowUserHint: 'When off, everyone uses this option.',
   deletedBy: 'Deleted by its owner', restoreAccount: 'Restore account', useValues: 'Use these values', deletedUsers: 'Deleted accounts', history: 'Change history', histSet: 'Changed', histReset: 'Back to the specification', by: 'by', locked: 'Users may not change it', open_: 'Users may change it',
   settings: 'Settings', scoringTitle: 'How the quality score is computed',
@@ -85,6 +87,7 @@ const en: Strings = {
 
 const tr: Strings = {
   title: 'Yönetim paneli',
+  accountsTitle: 'Yeni hesaplar', approvalSwitch: 'Yeni hesaplar yönetim onayı gerektirsin', approvalOn: 'Her yeni hesap kullanıcı listesinde onay bekler; hesap etkinleşince sahibine e-posta gider.', approvalOff: 'Her yeni hesap, e-posta doğrulanınca hemen etkinleşir.', pending: 'Onay bekliyor', approve: 'Onayla', pendingUsers: 'Onay bekleyen',
   reportTitle: 'Rapor seçenekleri', qrDefault: 'Raporlarda doğrulama QR kodunu göster', qrHint: 'QR kodu, raporu alan herkesin raporun gerçek olduğunu telefonla doğrulamasını sağlar.', qrAllowUser: 'Her kullanıcı kodu gösterip gizleyebilsin', qrAllowUserHint: 'Kapalıyken herkes bu seçeneği kullanır.',
   deletedBy: 'Sahibi tarafından silindi', restoreAccount: 'Hesabı geri yükle', useValues: 'Bu değerleri kullan', deletedUsers: 'Silinmiş hesaplar', history: 'Değişiklik geçmişi', histSet: 'Değiştirildi', histReset: 'Şartnameye dönüldü', by: 'yapan', locked: 'Kullanıcılar değiştiremez', open_: 'Kullanıcılar değiştirebilir',
   settings: 'Ayarlar', scoringTitle: 'Kalite puanının hesaplanması',

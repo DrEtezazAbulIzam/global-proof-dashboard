@@ -8,14 +8,14 @@ export const API = (import.meta.env.VITE_API_URL as string | undefined) ?? '/api
 
 export interface User { id: number; email: string; name: string; role: 'user' | 'admin'; email_verified: boolean }
 export interface AdminStats {
-  users: number; deleted_users: number; verified_users: number; reports: number; reports_30d: number; active_devices: number; open_tickets: number;
+  users: number; deleted_users: number; pending_users: number; verified_users: number; reports: number; reports_30d: number; active_devices: number; open_tickets: number;
 }
 export interface Usage {
   reports: number; pages: number; words: number; errors: number; per_1000: number; avg_score: number; passed: number;
   by_level: Record<string, number>; by_severity: Record<string, number>;
   months: { month: string; reports: number; pages: number; errors: number }[];
 }
-export interface AdminUser extends User { disabled: boolean; reports: number; devices: number; created_at: string; deleted_at: string | null }
+export interface AdminUser extends User { disabled: boolean; approved: boolean; email_verified: boolean; reports: number; devices: number; created_at: string; deleted_at: string | null }
 export interface AdminReport {
   reference: string; file_name: string; pages: number; words: number; dialect: string; reviewer_name: string;
   report_date: string; score: number; passed: boolean; created_at: string; revoked: boolean; verify_url: string;
@@ -111,7 +111,7 @@ export const api = {
   stats: () => call<AdminStats>('/admin/stats'),
   usage: () => call<Usage>('/admin/usage'),
   users: (q = '') => call<AdminUser[]>(`/admin/users?q=${encodeURIComponent(q)}`),
-  updateUser: (id: number, body: { disabled?: boolean; role?: 'user' | 'admin'; restore?: boolean }) => call<User>(`/admin/users/${id}`, json('PATCH', body)),
+  updateUser: (id: number, body: { disabled?: boolean; role?: 'user' | 'admin'; restore?: boolean; approved?: boolean }) => call<User>(`/admin/users/${id}`, json('PATCH', body)),
   reports: (q = '') => call<AdminReport[]>(`/admin/reports?q=${encodeURIComponent(q)}`),
   setRevoked: (reference: string, revoked: boolean) => call<AdminReport>(`/admin/reports/${encodeURIComponent(reference)}`, json('PATCH', { revoked })),
   scoring: () => call<Scoring>('/settings/scoring'),
@@ -119,6 +119,8 @@ export const api = {
   scoringHistory: () => call<{ id: number; action: 'set' | 'reset'; value: Omit<Scoring, 'allow_user'> & { allow_user?: boolean } | null; created_at: string; by: string }[]>('/admin/settings/scoring/history'),
   resetScoring: () => call<Scoring>('/admin/settings/scoring', { method: 'DELETE' }),
   report: () => call<ReportSettings>('/settings/report'),
+  accounts: () => call<{ approval: boolean }>('/settings/accounts'),
+  setAccounts: (a: { approval: boolean }) => call<{ approval: boolean }>('/admin/settings/accounts', json('PUT', a)),
   setReport: (r: ReportSettings) => call<ReportSettings>('/admin/settings/report', json('PUT', r)),
   tickets: () => call<Ticket[]>('/admin/tickets'),
   updateTicket: (id: number, body: { status?: Ticket['status']; admin_note?: string }) => call<{ ok: true }>(`/admin/tickets/${id}`, json('PATCH', body)),

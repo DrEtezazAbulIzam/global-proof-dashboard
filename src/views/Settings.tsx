@@ -15,9 +15,10 @@ export default function Settings() {
   const [msg, setMsg] = useState<'saved' | 'error' | ''>('');
   const [hist, setHist] = useState<Awaited<ReturnType<typeof api.scoringHistory>>>([]);
   const loadHist = () => api.scoringHistory().then(setHist).catch(() => {});
+  const [acc, setAcc] = useState<{ approval: boolean } | null>(null);
   const [rep, setRep] = useState<ReportSettings | null>(null);
   const [repMsg, setRepMsg] = useState<'saved' | 'error' | ''>('');
-  useEffect(() => { api.scoring().then((x) => { setSaved(x); setD(x); }).catch(() => setMsg('error')); loadHist(); api.report().then(setRep).catch(() => {}); }, []);
+  useEffect(() => { api.scoring().then((x) => { setSaved(x); setD(x); }).catch(() => setMsg('error')); loadHist(); api.report().then(setRep).catch(() => {}); api.accounts().then(setAcc).catch(() => {}); }, []);
   const saveRep = (r: ReportSettings) => {
     setRep(r);
     api.setReport(r).then((x) => { setRep(x); setRepMsg('saved'); setTimeout(() => setRepMsg(''), 2000); }).catch(() => setRepMsg('error'));
@@ -70,6 +71,15 @@ export default function Settings() {
           <Button data-testid="reset" onClick={() => api.resetScoring().then(done).catch(() => setMsg('error'))}>{s.resetSpec}</Button>
         </Stack>
       </CardContent></Card>
+
+      {acc && (
+        <Card data-testid="account-options"><CardContent>
+          <Typography variant="h6" sx={{ mb: 0.5 }}>{s.accountsTitle}</Typography>
+          <FormControlLabel label={s.approvalSwitch} control={<Switch checked={acc.approval} data-testid="approval"
+            onChange={(e) => { const a = { approval: e.target.checked }; setAcc(a); api.setAccounts(a).then(setAcc).catch(() => setRepMsg('error')); }} />} />
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{acc.approval ? s.approvalOn : s.approvalOff}</Typography>
+        </CardContent></Card>
+      )}
 
       {rep && (
         <Card data-testid="report-options"><CardContent>

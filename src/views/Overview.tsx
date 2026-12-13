@@ -29,6 +29,7 @@ export default function Overview({ go }: { go: (v: 'users' | 'reports' | 'messag
         <Tile label={s.usersCount} value={v(st?.users)} onClick={() => go('users')} testid="tile-users" />
         <Tile label={s.verified} value={v(st?.verified_users)} />
         <Tile label={s.deletedUsers} value={v(st?.deleted_users)} />
+        <Tile label={s.pendingUsers} value={v(st?.pending_users)} />
         <Tile label={s.reportsCount} value={v(st?.reports)} onClick={() => go('reports')} testid="tile-reports" />
         <Tile label={s.reports30} value={v(st?.reports_30d)} />
         <Tile label={s.devices} value={v(st?.active_devices)} />
