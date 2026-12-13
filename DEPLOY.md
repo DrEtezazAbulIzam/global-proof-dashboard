@@ -12,25 +12,10 @@ docker compose up -d --build        # listens on 127.0.0.1:8082
 
 ## 2. Domain (server Nginx)
 
-Use a separate sub-domain, for example `admin.tadqeeq.elcdt.com`, with HTTPS.
-`/api/` goes to the API container (127.0.0.1:8000), everything else to the dashboard:
+Set up once from **global-proof-api**: `deploy/nginx/global-proof.conf` (steps 1–2 of its `DEPLOY.md`)
+already contains the `admin.tadqeeq.elcdt.com` block: `/api/` → the API (port 8000), everything else → this container (port 8082).
 
-```nginx
-server {
-    server_name admin.tadqeeq.elcdt.com;
-    # listen 443 ssl; ssl_certificate ... (certbot --nginx -d admin.tadqeeq.elcdt.com)
-
-    location /api/ {
-        proxy_pass http://127.0.0.1:8000/;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-    location / { proxy_pass http://127.0.0.1:8082; }
-}
-```
-
-Optional extra protection: allow only known IP addresses (`allow 1.2.3.4; deny all;`) in that server block.
+Optional extra protection: allow only known IP addresses (`allow 1.2.3.4; deny all;`) in that block.
 
 ## 3. First admin
 
