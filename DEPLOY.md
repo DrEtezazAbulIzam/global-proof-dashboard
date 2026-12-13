@@ -13,7 +13,7 @@ docker compose up -d --build        # listens on 127.0.0.1:8082
 ## 2. Domain (server Nginx)
 
 Set up once from **global-proof-api**: `deploy/nginx/global-proof.conf` (steps 1–2 of its `DEPLOY.md`)
-already contains the `admin.tadqeeq.elcdt.com` block: `/api/` → the API (port 8000), everything else → this container (port 8082).
+already contains the `admin.global-proof.elcdt.com` block: `/api/` → the API (port 8000), everything else → this container (port 8082).
 
 Optional extra protection: allow only known IP addresses (`allow 1.2.3.4; deny all;`) in that block.
 
