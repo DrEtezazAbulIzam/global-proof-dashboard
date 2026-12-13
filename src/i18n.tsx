@@ -4,6 +4,7 @@ import { load, save } from './storage';
 /** Dashboard strings in Arabic (neutral, formal), English and Turkish. */
 const ar = {
   title: 'لوحة الإدارة',
+  reportTitle: 'خيارات التقرير', qrDefault: 'إظهار رمز التحقق (QR) في التقارير', qrHint: 'يُمكّن رمز QR مَن يستلم التقرير من التحقق من صحته عبر هاتفه.', qrAllowUser: 'السماح لكل مستخدم بإظهار الرمز أو إخفائه', qrAllowUserHint: 'عند الإيقاف يلتزم الجميع بهذا الخيار.',
   deletedBy: 'حذفه صاحبه', restoreAccount: 'استعادة الحساب', useValues: 'استخدام هذه القيم', deletedUsers: 'حسابات محذوفة', history: 'سجل التعديلات', histSet: 'تعديل', histReset: 'العودة إلى قيم المواصفة', by: 'بواسطة', locked: 'التعديل للمستخدمين مقفل', open_: 'التعديل للمستخدمين مسموح',
   settings: 'الإعدادات', scoringTitle: 'طريقة حساب درجة الجودة',
   scoringHint: 'هذا هو الإعداد الافتراضي لكل المستخدمين على الويب والتطبيق، ويُطبَّق فوراً دون تحديث التطبيق. الدرجة مؤشّر مقترح يظهر للمراجع فقط، ولا يُطبع في التقرير ولا في صفحة التحقق.',
@@ -44,6 +45,7 @@ type Strings = typeof ar;
 
 const en: Strings = {
   title: 'Admin dashboard',
+  reportTitle: 'Report options', qrDefault: 'Show the verification QR code on reports', qrHint: 'The QR code lets anyone who receives a report check that it is genuine with a phone.', qrAllowUser: 'Let each user show or hide the code', qrAllowUserHint: 'When off, everyone uses this option.',
   deletedBy: 'Deleted by its owner', restoreAccount: 'Restore account', useValues: 'Use these values', deletedUsers: 'Deleted accounts', history: 'Change history', histSet: 'Changed', histReset: 'Back to the specification', by: 'by', locked: 'Users may not change it', open_: 'Users may change it',
   settings: 'Settings', scoringTitle: 'How the quality score is computed',
   scoringHint: 'This is the default for every user on the web and in the apps, applied at once without an app update. The score is a suggested indicator for the reviewer only; it is not printed on the report or shown on the verification page.',
@@ -83,6 +85,7 @@ const en: Strings = {
 
 const tr: Strings = {
   title: 'Yönetim paneli',
+  reportTitle: 'Rapor seçenekleri', qrDefault: 'Raporlarda doğrulama QR kodunu göster', qrHint: 'QR kodu, raporu alan herkesin raporun gerçek olduğunu telefonla doğrulamasını sağlar.', qrAllowUser: 'Her kullanıcı kodu gösterip gizleyebilsin', qrAllowUserHint: 'Kapalıyken herkes bu seçeneği kullanır.',
   deletedBy: 'Sahibi tarafından silindi', restoreAccount: 'Hesabı geri yükle', useValues: 'Bu değerleri kullan', deletedUsers: 'Silinmiş hesaplar', history: 'Değişiklik geçmişi', histSet: 'Değiştirildi', histReset: 'Şartnameye dönüldü', by: 'yapan', locked: 'Kullanıcılar değiştiremez', open_: 'Kullanıcılar değiştirebilir',
   settings: 'Ayarlar', scoringTitle: 'Kalite puanının hesaplanması',
   scoringHint: 'Bu, web ve uygulamalardaki tüm kullanıcılar için varsayılandır ve uygulama güncellemesi olmadan hemen uygulanır. Puan yalnızca denetçi için önerilen bir göstergedir; rapora ve doğrulama sayfasına yazılmaz.',

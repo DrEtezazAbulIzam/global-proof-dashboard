@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Alert, Box, Button, Card, CardContent, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from '@mui/material';
 import HistoryIcon from '@mui/icons-material/HistoryRounded';
-import { api, type Scoring } from '../api';
+import { api, type ReportSettings, type Scoring } from '../api';
 import { useI18n } from '../i18n';
 
 const SEVS = ['critical', 'major', 'minor', 'neutral'] as const;
@@ -15,7 +15,13 @@ export default function Settings() {
   const [msg, setMsg] = useState<'saved' | 'error' | ''>('');
   const [hist, setHist] = useState<Awaited<ReturnType<typeof api.scoringHistory>>>([]);
   const loadHist = () => api.scoringHistory().then(setHist).catch(() => {});
-  useEffect(() => { api.scoring().then((x) => { setSaved(x); setD(x); }).catch(() => setMsg('error')); loadHist(); }, []);
+  const [rep, setRep] = useState<ReportSettings | null>(null);
+  const [repMsg, setRepMsg] = useState<'saved' | 'error' | ''>('');
+  useEffect(() => { api.scoring().then((x) => { setSaved(x); setD(x); }).catch(() => setMsg('error')); loadHist(); api.report().then(setRep).catch(() => {}); }, []);
+  const saveRep = (r: ReportSettings) => {
+    setRep(r);
+    api.setReport(r).then((x) => { setRep(x); setRepMsg('saved'); setTimeout(() => setRepMsg(''), 2000); }).catch(() => setRepMsg('error'));
+  };
   if (!d) return msg === 'error' ? <Alert severity="error">{s.err.other}</Alert> : null;
 
   const dirty = JSON.stringify(d) !== JSON.stringify(saved);
@@ -64,6 +70,18 @@ export default function Settings() {
           <Button data-testid="reset" onClick={() => api.resetScoring().then(done).catch(() => setMsg('error'))}>{s.resetSpec}</Button>
         </Stack>
       </CardContent></Card>
+
+      {rep && (
+        <Card data-testid="report-options"><CardContent>
+          <Typography variant="h6" sx={{ mb: 0.5 }}>{s.reportTitle}</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>{s.qrHint}</Typography>
+          <FormControlLabel control={<Switch checked={rep.qr} onChange={(e) => saveRep({ ...rep, qr: e.target.checked })} data-testid="qr-default" />} label={s.qrDefault} />
+          <FormControlLabel control={<Switch checked={rep.allow_user} onChange={(e) => saveRep({ ...rep, allow_user: e.target.checked })} data-testid="qr-allow-user" />} label={s.qrAllowUser} />
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{s.qrAllowUserHint}</Typography>
+          {repMsg === 'saved' && <Alert severity="success" sx={{ mt: 1.5 }}>{s.saved}</Alert>}
+          {repMsg === 'error' && <Alert severity="error" sx={{ mt: 1.5 }}>{s.err.other}</Alert>}
+        </CardContent></Card>
+      )}
 
       <Card><CardContent>
         <Typography variant="h6" sx={{ mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}><HistoryIcon color="primary" />{s.history}</Typography>

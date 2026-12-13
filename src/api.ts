@@ -21,6 +21,7 @@ export interface AdminReport {
   report_date: string; score: number; passed: boolean; created_at: string; revoked: boolean; verify_url: string;
   user_email: string;
 }
+export interface ReportSettings { qr: boolean; allow_user: boolean }
 export interface Scoring {
   weights: { critical: number; major: number; minor: number; neutral: number };
   per: 100 | 1000; passScore: number; allow_user: boolean;
@@ -117,6 +118,8 @@ export const api = {
   setScoring: (s: Scoring) => call<Scoring>('/admin/settings/scoring', json('PUT', s)),
   scoringHistory: () => call<{ id: number; action: 'set' | 'reset'; value: Omit<Scoring, 'allow_user'> & { allow_user?: boolean } | null; created_at: string; by: string }[]>('/admin/settings/scoring/history'),
   resetScoring: () => call<Scoring>('/admin/settings/scoring', { method: 'DELETE' }),
+  report: () => call<ReportSettings>('/settings/report'),
+  setReport: (r: ReportSettings) => call<ReportSettings>('/admin/settings/report', json('PUT', r)),
   tickets: () => call<Ticket[]>('/admin/tickets'),
   updateTicket: (id: number, body: { status?: Ticket['status']; admin_note?: string }) => call<{ ok: true }>(`/admin/tickets/${id}`, json('PATCH', body)),
 };
