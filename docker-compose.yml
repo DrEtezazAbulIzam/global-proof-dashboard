@@ -1,0 +1,8 @@
+services:
+  dashboard:
+    build: .
+    image: global-proof-dashboard
+    container_name: global-proof-dashboard
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8082:80"   # the server's Nginx forwards the admin domain here

@@ -1,0 +1,139 @@
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { load, save } from './storage';
+
+/** Dashboard strings in Arabic (neutral, formal), English and Turkish. */
+const ar = {
+  title: 'لوحة الإدارة',
+  signIn: 'تسجيل الدخول', signOut: 'تسجيل الخروج', email: 'البريد الإلكتروني', password: 'كلمة المرور',
+  adminOnly: 'هذه اللوحة مخصّصة لمديري المنصّة فقط.',
+  overview: 'نظرة عامة', users: 'المستخدمون', reports: 'التقارير', messages: 'الرسائل',
+  usersCount: 'المستخدمون', verified: 'حسابات مؤكَّدة', reportsCount: 'التقارير', reports30: 'تقارير آخر 30 يوماً',
+  devices: 'أجهزة مسجّلة الدخول', openMessages: 'رسائل مفتوحة',
+  pages: 'الصفحات', words: 'الكلمات', errors: 'الأخطاء', avgScore: 'متوسط درجة الجودة', passRate: 'نسبة النجاح',
+  byMonth: 'حسب الشهر', byLevel: 'الأخطاء حسب المستوى', bySeverity: 'الأخطاء حسب الخطورة',
+  month: 'الشهر', level: 'المستوى',
+  severity: { critical: 'حرج', major: 'رئيسي', minor: 'ثانوي', neutral: 'ملاحظة' } as Record<string, string>,
+  search: 'بحث…', searchReports: 'بحث بالرقم المرجعي أو الملف أو المدقِّق أو البريد…',
+  admin: 'مدير', disabled: 'موقوف', disable: 'إيقاف', enable: 'تفعيل', makeAdmin: 'تعيين مديراً', removeAdmin: 'إلغاء صلاحية المدير',
+  joined: 'تاريخ التسجيل', notVerified: 'غير مؤكَّد',
+  reviewer: 'المدقِّق', owner: 'الحساب', score: 'الدرجة', passed: 'ناجح', failed: 'غير ناجح',
+  withdrawn: 'مسحوب', withdraw: 'سحب التقرير', restore: 'إعادة التقرير', verify: 'صفحة التحقق',
+  withdrawConfirm: 'بعد السحب تظهر صفحة التحقق أنّ التقرير مسحوب. هل يُتابَع؟',
+  open: 'مفتوحة', answered: 'تمّ الرد', closed: 'مغلقة', all: 'الكل',
+  reply: 'الرد بالبريد', markAnswered: 'تمّ الرد', close: 'إغلاق', reopen: 'إعادة فتح',
+  note: 'ملاحظة داخلية', saveNote: 'حفظ الملاحظة', saved: 'تمّ الحفظ',
+  empty: 'لا توجد عناصر.', more: 'المزيد', cancel: 'إلغاء', confirm: 'تأكيد', refresh: 'تحديث',
+  dark: 'الوضع الداكن', language: 'اللغة',
+  err: {
+    wrong_email_or_password: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+    email_not_verified: 'يلزم تأكيد البريد الإلكتروني أولاً.',
+    account_disabled: 'هذا الحساب موقوف.',
+    offline: 'تعذّر الوصول إلى الخادم. يُرجى المحاولة لاحقاً.',
+    too_many_requests: 'محاولات كثيرة. يُرجى الانتظار قليلاً.',
+    other: 'حدث خطأ غير متوقَّع.',
+  } as Record<string, string>,
+};
+type Strings = typeof ar;
+
+const en: Strings = {
+  title: 'Admin dashboard',
+  signIn: 'Sign in', signOut: 'Sign out', email: 'Email', password: 'Password',
+  adminOnly: 'This dashboard is for platform administrators only.',
+  overview: 'Overview', users: 'Users', reports: 'Reports', messages: 'Messages',
+  usersCount: 'Users', verified: 'Verified accounts', reportsCount: 'Reports', reports30: 'Reports, last 30 days',
+  devices: 'Signed-in devices', openMessages: 'Open messages',
+  pages: 'Pages', words: 'Words', errors: 'Errors', avgScore: 'Average quality score', passRate: 'Pass rate',
+  byMonth: 'By month', byLevel: 'Errors by level', bySeverity: 'Errors by severity',
+  month: 'Month', level: 'Level',
+  severity: { critical: 'Critical', major: 'Major', minor: 'Minor', neutral: 'Note' },
+  search: 'Search…', searchReports: 'Search by reference, file, reviewer or email…',
+  admin: 'Admin', disabled: 'Disabled', disable: 'Disable', enable: 'Enable', makeAdmin: 'Make admin', removeAdmin: 'Remove admin',
+  joined: 'Joined', notVerified: 'Not verified',
+  reviewer: 'Reviewer', owner: 'Account', score: 'Score', passed: 'Pass', failed: 'Fail',
+  withdrawn: 'Withdrawn', withdraw: 'Withdraw report', restore: 'Restore report', verify: 'Verification page',
+  withdrawConfirm: 'The verification page will show this report as withdrawn. Continue?',
+  open: 'Open', answered: 'Answered', closed: 'Closed', all: 'All',
+  reply: 'Reply by email', markAnswered: 'Answered', close: 'Close', reopen: 'Reopen',
+  note: 'Internal note', saveNote: 'Save note', saved: 'Saved',
+  empty: 'Nothing here.', more: 'More', cancel: 'Cancel', confirm: 'Confirm', refresh: 'Refresh',
+  dark: 'Dark mode', language: 'Language',
+  err: {
+    wrong_email_or_password: 'Wrong email or password.',
+    email_not_verified: 'Please confirm your email first.',
+    account_disabled: 'This account is disabled.',
+    offline: 'The server could not be reached. Please try again later.',
+    too_many_requests: 'Too many attempts. Please wait a moment.',
+    other: 'Something went wrong.',
+  },
+};
+
+const tr: Strings = {
+  title: 'Yönetim paneli',
+  signIn: 'Giriş yap', signOut: 'Çıkış yap', email: 'E-posta', password: 'Şifre',
+  adminOnly: 'Bu panel yalnızca platform yöneticileri içindir.',
+  overview: 'Genel bakış', users: 'Kullanıcılar', reports: 'Raporlar', messages: 'Mesajlar',
+  usersCount: 'Kullanıcılar', verified: 'Doğrulanmış hesaplar', reportsCount: 'Raporlar', reports30: 'Son 30 günün raporları',
+  devices: 'Oturum açık cihazlar', openMessages: 'Açık mesajlar',
+  pages: 'Sayfa', words: 'Kelime', errors: 'Hata', avgScore: 'Ortalama kalite puanı', passRate: 'Başarı oranı',
+  byMonth: 'Aylara göre', byLevel: 'Seviyeye göre hatalar', bySeverity: 'Önem derecesine göre hatalar',
+  month: 'Ay', level: 'Seviye',
+  severity: { critical: 'Kritik', major: 'Büyük', minor: 'Küçük', neutral: 'Not' },
+  search: 'Ara…', searchReports: 'Referans, dosya, denetçi veya e-posta ile ara…',
+  admin: 'Yönetici', disabled: 'Devre dışı', disable: 'Devre dışı bırak', enable: 'Etkinleştir', makeAdmin: 'Yönetici yap', removeAdmin: 'Yöneticiliği kaldır',
+  joined: 'Kayıt', notVerified: 'Doğrulanmadı',
+  reviewer: 'Denetçi', owner: 'Hesap', score: 'Puan', passed: 'Başarılı', failed: 'Başarısız',
+  withdrawn: 'Geri çekildi', withdraw: 'Raporu geri çek', restore: 'Raporu geri yükle', verify: 'Doğrulama sayfası',
+  withdrawConfirm: 'Doğrulama sayfası bu raporu geri çekilmiş olarak gösterecek. Devam edilsin mi?',
+  open: 'Açık', answered: 'Yanıtlandı', closed: 'Kapalı', all: 'Tümü',
+  reply: 'E-postayla yanıtla', markAnswered: 'Yanıtlandı', close: 'Kapat', reopen: 'Yeniden aç',
+  note: 'İç not', saveNote: 'Notu kaydet', saved: 'Kaydedildi',
+  empty: 'Burada bir şey yok.', more: 'Daha fazla', cancel: 'İptal', confirm: 'Onayla', refresh: 'Yenile',
+  dark: 'Koyu mod', language: 'Dil',
+  err: {
+    wrong_email_or_password: 'E-posta veya şifre hatalı.',
+    email_not_verified: 'Lütfen önce e-postanızı doğrulayın.',
+    account_disabled: 'Bu hesap devre dışı.',
+    offline: 'Sunucuya ulaşılamadı. Lütfen daha sonra tekrar deneyin.',
+    too_many_requests: 'Çok fazla deneme. Lütfen biraz bekleyin.',
+    other: 'Bir şeyler ters gitti.',
+  },
+};
+
+export type Lang = 'ar' | 'en' | 'tr';
+export const LANGS: Record<Lang, { name: string; s: Strings }> = {
+  ar: { name: 'العربية', s: ar }, en: { name: 'English', s: en }, tr: { name: 'Türkçe', s: tr },
+};
+
+interface I18n { lang: Lang; setLang: (l: Lang) => void; s: Strings; dir: 'ltr' | 'rtl'; num: (n: number) => string; date: (d: string) => string }
+const Ctx = createContext<I18n | null>(null);
+
+function initial(): Lang {
+  const saved = load<Lang | null>('lang', null);
+  if (saved && saved in LANGS) return saved;
+  const nav = (navigator.language || 'ar').slice(0, 2);
+  return nav === 'en' ? 'en' : nav === 'tr' ? 'tr' : 'ar';
+}
+
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>(initial);
+  const value = useMemo<I18n>(() => ({
+    lang,
+    setLang: (l) => { setLangState(l); save('lang', l); },
+    s: LANGS[lang].s,
+    dir: lang === 'ar' ? 'rtl' : 'ltr',
+    // Western digits everywhere: easier to compare with the app and the reports
+    num: (n) => n.toLocaleString('en-US'),
+    date: (d) => new Date(d).toLocaleDateString('en-GB'),
+  }), [lang]);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = value.dir;
+  }, [lang, value.dir]);
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useI18n() {
+  const v = useContext(Ctx);
+  if (!v) throw new Error('I18nProvider missing');
+  return v;
+}

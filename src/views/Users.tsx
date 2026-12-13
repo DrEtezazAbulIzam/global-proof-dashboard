@@ -1,0 +1,59 @@
+import { useCallback, useState } from 'react';
+import { Avatar, Box, Button, Card, CardContent, Chip, Stack, Typography } from '@mui/material';
+import { api, type AdminUser, type User } from '../api';
+import { useI18n } from '../i18n';
+import { Empty, Search } from './common';
+
+/** Accounts: search, disable / enable (signs the account out of every device), grant or remove admin. */
+export default function Users({ me }: { me: User }) {
+  const { s, num, date } = useI18n();
+  const [rows, setRows] = useState<AdminUser[] | null>(null);
+  const [busy, setBusy] = useState<number | null>(null);
+  const search = useCallback((q: string) => { api.users(q).then(setRows).catch(() => setRows([])); }, []);
+
+  const update = async (u: AdminUser, body: { disabled?: boolean; role?: 'user' | 'admin' }) => {
+    setBusy(u.id);
+    try { await api.updateUser(u.id, body); setRows((xs) => xs?.map((x) => (x.id === u.id ? { ...x, ...body } : x)) ?? null); }
+    finally { setBusy(null); }
+  };
+
+  return (
+    <>
+      <Typography variant="h5" sx={{ mb: 2 }}>{s.users}{rows ? ` (${num(rows.length)})` : ''}</Typography>
+      <Search placeholder={s.search} onSearch={search} />
+      {rows?.length === 0 && <Empty />}
+      <Stack spacing={1.2} data-testid="users">
+        {rows?.map((u) => (
+          <Card key={u.id} sx={{ opacity: u.disabled ? 0.75 : 1 }} data-testid={`user-${u.email}`}>
+            <CardContent sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', py: '14px !important' }}>
+              <Avatar sx={{ bgcolor: 'primary.main', fontWeight: 800 }}>{(u.name || u.email)[0].toUpperCase()}</Avatar>
+              <Box sx={{ flex: 1, minWidth: 200 }}>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+                  <Typography sx={{ fontWeight: 800 }}>{u.name || '—'}</Typography>
+                  {u.role === 'admin' && <Chip size="small" color="secondary" label={s.admin} />}
+                  {u.disabled && <Chip size="small" color="error" label={s.disabled} />}
+                  {!u.email_verified && <Chip size="small" variant="outlined" label={s.notVerified} />}
+                </Stack>
+                <Typography variant="body2" color="text.secondary" dir="ltr" sx={{ textAlign: 'start' }}>{u.email}</Typography>
+                <Typography variant="caption" color="text.secondary">
+                  {s.reportsCount}: {num(u.reports)} · {s.devices}: {num(u.devices)} · {s.joined}: {date(u.created_at)}
+                </Typography>
+              </Box>
+              {u.id !== me.id && (
+                <Stack direction="row" spacing={1}>
+                  <Button size="small" variant="outlined" color={u.disabled ? 'primary' : 'error'} disabled={busy === u.id}
+                    onClick={() => update(u, { disabled: !u.disabled })} data-testid="toggle-disabled">
+                    {u.disabled ? s.enable : s.disable}
+                  </Button>
+                  <Button size="small" disabled={busy === u.id} onClick={() => update(u, { role: u.role === 'admin' ? 'user' : 'admin' })} data-testid="toggle-admin">
+                    {u.role === 'admin' ? s.removeAdmin : s.makeAdmin}
+                  </Button>
+                </Stack>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </Stack>
+    </>
+  );
+}
