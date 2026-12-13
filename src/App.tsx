@@ -19,9 +19,11 @@ import Overview from './views/Overview';
 import Users from './views/Users';
 import Reports from './views/Reports';
 import Messages from './views/Messages';
+import Settings from './views/Settings';
+import SettingsIcon from '@mui/icons-material/TuneRounded';
 
-type View = 'overview' | 'users' | 'reports' | 'messages';
-const VIEWS: View[] = ['overview', 'users', 'reports', 'messages'];
+type View = 'overview' | 'users' | 'reports' | 'messages' | 'settings';
+const VIEWS: View[] = ['overview', 'users', 'reports', 'messages', 'settings'];
 const fromHash = (): View => { const h = location.hash.replace('#/', '') as View; return VIEWS.includes(h) ? h : 'overview'; };
 
 export default function App() {
@@ -43,8 +45,9 @@ export default function App() {
   const icons: Record<View, ReactElement> = {
     overview: <DashboardIcon />, users: <PeopleIcon />, reports: <ReportIcon />,
     messages: <Badge color="secondary" badgeContent={open} max={99}><MailIcon /></Badge>,
+    settings: <SettingsIcon />,
   };
-  const labels: Record<View, string> = { overview: s.overview, users: s.users, reports: s.reports, messages: s.messages };
+  const labels: Record<View, string> = { overview: s.overview, users: s.users, reports: s.reports, messages: s.messages, settings: s.settings };
 
   return (
     <Box sx={{ minHeight: '100dvh', pb: wide ? 4 : 10 }}>
@@ -84,12 +87,13 @@ export default function App() {
         {view === 'users' && <Users me={user} />}
         {view === 'reports' && <Reports />}
         {view === 'messages' && <Messages onChange={setOpen} />}
+        {view === 'settings' && <Settings />}
       </Container>
 
       {!wide && (
         <Box sx={{ position: 'fixed', insetInline: 0, bottom: 0, zIndex: 10, bgcolor: 'background.paper', borderTop: 1, borderColor: 'divider', pb: 'env(safe-area-inset-bottom)' }}>
           <Tabs value={view} onChange={(_, v) => go(v)} variant="fullWidth">
-            {VIEWS.map((v) => <Tab key={v} value={v} icon={icons[v]} label={labels[v]} sx={{ minHeight: 62, fontSize: 12, px: 0.5 }} data-testid={`tab-${v}`} />)}
+            {VIEWS.map((v) => <Tab key={v} value={v} icon={icons[v]} label={labels[v]} sx={{ minHeight: 62, minWidth: 0, fontSize: 11.5, px: 0.25 }} data-testid={`tab-${v}`} />)}
           </Tabs>
         </Box>
       )}

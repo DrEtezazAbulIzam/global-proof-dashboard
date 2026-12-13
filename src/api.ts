@@ -21,6 +21,10 @@ export interface AdminReport {
   report_date: string; score: number; passed: boolean; created_at: string; revoked: boolean; verify_url: string;
   user_email: string;
 }
+export interface Scoring {
+  weights: { critical: number; major: number; minor: number; neutral: number };
+  per: 100 | 1000; passScore: number; allow_user: boolean;
+}
 export interface Ticket {
   id: number; name: string; email: string; subject: string; message: string;
   status: 'open' | 'answered' | 'closed'; admin_note: string; created_at: string; user_id: number | null;
@@ -109,6 +113,9 @@ export const api = {
   updateUser: (id: number, body: { disabled?: boolean; role?: 'user' | 'admin' }) => call<User>(`/admin/users/${id}`, json('PATCH', body)),
   reports: (q = '') => call<AdminReport[]>(`/admin/reports?q=${encodeURIComponent(q)}`),
   setRevoked: (reference: string, revoked: boolean) => call<AdminReport>(`/admin/reports/${encodeURIComponent(reference)}`, json('PATCH', { revoked })),
+  scoring: () => call<Scoring>('/settings/scoring'),
+  setScoring: (s: Scoring) => call<Scoring>('/admin/settings/scoring', json('PUT', s)),
+  resetScoring: () => call<Scoring>('/admin/settings/scoring', { method: 'DELETE' }),
   tickets: () => call<Ticket[]>('/admin/tickets'),
   updateTicket: (id: number, body: { status?: Ticket['status']; admin_note?: string }) => call<{ ok: true }>(`/admin/tickets/${id}`, json('PATCH', body)),
 };

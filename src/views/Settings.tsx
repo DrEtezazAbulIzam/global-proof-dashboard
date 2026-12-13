@@ -1,0 +1,66 @@
+import { useEffect, useState } from 'react';
+import { Alert, Box, Button, Card, CardContent, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from '@mui/material';
+import { api, type Scoring } from '../api';
+import { useI18n } from '../i18n';
+
+const SEVS = ['critical', 'major', 'minor', 'neutral'] as const;
+const fill = (t: string, p: Record<string, string | number>) => t.replace(/\{(\w+)\}/g, (_, k) => String(p[k] ?? ''));
+
+/** Platform default for the quality score (used by the web app and the phone apps). */
+export default function Settings() {
+  const { s } = useI18n();
+  const [saved, setSaved] = useState<Scoring | null>(null);
+  const [d, setD] = useState<Scoring | null>(null);
+  const [msg, setMsg] = useState<'saved' | 'error' | ''>('');
+  useEffect(() => { api.scoring().then((x) => { setSaved(x); setD(x); }).catch(() => setMsg('error')); }, []);
+  if (!d) return msg === 'error' ? <Alert severity="error">{s.err.other}</Alert> : null;
+
+  const dirty = JSON.stringify(d) !== JSON.stringify(saved);
+  const done = (x: Scoring) => { setSaved(x); setD(x); setMsg('saved'); setTimeout(() => setMsg(''), 2000); };
+  const num = (v: string, hi: number) => Math.min(hi, Math.max(0, Number(v) || 0));
+  // worked example from the specification's numbers: 2000 words, 10 minor + 2 major + 1 critical
+  const points = 10 * d.weights.minor + 2 * d.weights.major + d.weights.critical;
+  const example = Math.max(0, Math.round((100 - (points * d.per) / 2000) * 10) / 10);
+
+  return (
+    <Stack spacing={2.5}>
+      <Typography variant="h5">{s.settings}</Typography>
+      <Card className="tq-accent"><CardContent>
+        <Typography variant="h6" sx={{ mb: 0.5 }}>{s.scoringTitle}</Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>{s.scoringHint}</Typography>
+
+        <Typography sx={{ fontWeight: 700, mb: 1.2 }}>{s.weights}</Typography>
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: 1.5, mb: 2.5 }}>
+          {SEVS.map((k) => (
+            <TextField key={k} type="number" size="small" label={s.severity[k]} value={d.weights[k]}
+              slotProps={{ htmlInput: { min: 0, step: 1, 'data-testid': `w-${k}` } }}
+              onChange={(e) => setD({ ...d, weights: { ...d.weights, [k]: num(e.target.value, 1000) } })} />
+          ))}
+        </Box>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mb: 1.5 }}>
+          <TextField select size="small" fullWidth label={s.perLabel} value={d.per} onChange={(e) => setD({ ...d, per: Number(e.target.value) as 100 | 1000 })}>
+            <MenuItem value={100}>{s.per100}</MenuItem>
+            <MenuItem value={1000}>{s.per1000}</MenuItem>
+          </TextField>
+          <TextField type="number" size="small" fullWidth label={s.passScore} value={d.passScore}
+            slotProps={{ htmlInput: { min: 0, max: 100, step: 0.5, 'data-testid': 'pass' } }}
+            onChange={(e) => setD({ ...d, passScore: num(e.target.value, 100) })} />
+        </Stack>
+        <Typography variant="body2" sx={{ mb: 0.5 }}>{fill(s.formula, { per: d.per })}</Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }} data-testid="example">{fill(s.example, { score: example })}</Typography>
+
+        <FormControlLabel control={<Switch checked={d.allow_user} onChange={(e) => setD({ ...d, allow_user: e.target.checked })} data-testid="allow-user" />}
+          label={s.allowUser} />
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>{s.allowUserHint}</Typography>
+
+        {msg === 'saved' && <Alert severity="success" sx={{ mb: 1.5 }}>{s.saved}</Alert>}
+        {msg === 'error' && <Alert severity="error" sx={{ mb: 1.5 }}>{s.err.other}</Alert>}
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+          <Button variant="contained" disabled={!dirty} data-testid="save"
+            onClick={() => api.setScoring(d).then(done).catch(() => setMsg('error'))}>{s.save}</Button>
+          <Button data-testid="reset" onClick={() => api.resetScoring().then(done).catch(() => setMsg('error'))}>{s.resetSpec}</Button>
+        </Stack>
+      </CardContent></Card>
+    </Stack>
+  );
+}
