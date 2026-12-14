@@ -50,9 +50,11 @@ export default function Users({ me }: { me: User }) {
                   {!u.approved && u.disabled && <Chip size="small" color="error" label={s.rejected} data-testid="rejected-chip" />}
                 </Stack>
                 <Typography variant="body2" color="text.secondary" dir="ltr" sx={{ textAlign: 'start' }}>{u.email}</Typography>
-                <Typography variant="caption" color="text.secondary">
-                  {s.reportsCount}: {num(u.reports)} · {s.devices}: {num(u.devices)} · {s.joined}: {date(u.created_at)}
-                </Typography>
+                <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', columnGap: 1.5, rowGap: 0.25, mt: 0.5 }}>
+                  {[[s.reportsCount, num(u.reports)], [s.devices, num(u.devices)], [s.joined, date(u.created_at)]].map(([k, v]) => (
+                    <Typography key={k} variant="caption" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>{k}: <b>{v}</b></Typography>
+                  ))}
+                </Stack>
               </Box>
               {u.id !== me.id && (
                 <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>

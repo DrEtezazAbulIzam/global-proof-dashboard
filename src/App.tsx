@@ -50,13 +50,13 @@ export default function App() {
   const labels: Record<View, string> = { overview: s.overview, users: s.users, reports: s.reports, messages: s.messages, settings: s.settings };
 
   return (
-    <Box sx={{ minHeight: '100dvh', pb: wide ? 4 : 'calc(96px + env(safe-area-inset-bottom))' }}>
+    <Box sx={{ minHeight: '100dvh', pb: wide ? 4 : 'calc(84px + env(safe-area-inset-bottom))' }}>
       <AppBar position="sticky" color="inherit" elevation={0} sx={{ borderBottom: 1, borderColor: 'divider', backdropFilter: 'blur(8px)', bgcolor: 'background.paper' }}>
-        <Toolbar sx={{ gap: 1.5 }}>
-          <Box component="img" src="/icon-192.png" alt="" sx={{ width: 34, height: 34, borderRadius: '9px' }} />
-          <Box sx={{ flex: wide ? 'none' : 1 }}>
-            <Typography sx={{ fontWeight: 800, lineHeight: 1.2 }}>Global-Proof</Typography>
-            <Typography variant="caption" color="text.secondary">{s.title}</Typography>
+        <Toolbar sx={{ gap: 1.5, minHeight: { xs: 64, sm: 68 }, py: 1 }}>
+          <Box component="img" src="/icon-192.png" alt="" sx={{ width: 38, height: 38, borderRadius: '10px', flexShrink: 0 }} />
+          <Box sx={{ flex: wide ? 'none' : 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '2px', minWidth: 0 }}>
+            <Typography sx={{ fontWeight: 800, lineHeight: 1.25, fontSize: 17 }}>Global-Proof</Typography>
+            <Typography color="text.secondary" sx={{ lineHeight: 1.25, fontSize: 12.5 }}>{s.title}</Typography>
           </Box>
           {wide && (
             <Tabs value={view} onChange={(_, v) => go(v)} sx={{ flex: 1, mx: 2 }}>
@@ -92,11 +92,11 @@ export default function App() {
 
       {/* phone: a floating bar; the current page gets a lime pill behind its icon */}
       {!wide && (
-        <Box component="nav" sx={{ position: 'fixed', insetInline: 12, bottom: 'calc(10px + env(safe-area-inset-bottom))', zIndex: 10,
-          display: 'flex', justifyContent: 'space-around', px: 0.5, py: 0.75, borderRadius: '22px',
+        <Box component="nav" sx={{ position: 'fixed', insetInline: 0, bottom: 0, zIndex: 10,
+          display: 'flex', justifyContent: 'space-around', px: 0.5, pt: 0.75, pb: 'calc(6px + env(safe-area-inset-bottom))',
           bgcolor: (t) => (t.palette.mode === 'dark' ? '#26152F' : '#FFFFFF'),
-          border: '1.5px solid', borderColor: (t) => (t.palette.mode === 'dark' ? 'rgba(255,255,255,.18)' : '#B8A3CF'),
-          boxShadow: '0 14px 34px -14px rgba(49,27,66,.55)' }}>
+          borderTop: '1.5px solid', borderColor: (t) => (t.palette.mode === 'dark' ? 'rgba(255,255,255,.18)' : '#B8A3CF'),
+          boxShadow: '0 -8px 24px -16px rgba(49,27,66,.45)' }}>
           {VIEWS.map((v) => {
             const on = v === view;
             return (
