@@ -6,14 +6,17 @@ import SearchIcon from '@mui/icons-material/SearchRounded';
 import { LANGS, useI18n, type Lang } from '../i18n';
 
 /** A number tile: label above, large value below. */
-export function Tile({ label, value, onClick, testid }: { label: string; value: ReactNode; onClick?: () => void; testid?: string }) {
+/** A number tile; `color` gives each tile its own colour so numbers are told apart at a glance. */
+export function Tile({ label, value, onClick, testid, color }: { label: string; value: ReactNode; onClick?: () => void; testid?: string; color?: string }) {
   return (
     <Box onClick={onClick} data-testid={testid} sx={{
-      flex: '1 1 150px', p: 2, borderRadius: '16px', border: '1.5px solid', borderColor: (t: import('@mui/material').Theme) => (t.palette.mode === 'dark' ? 'rgba(255,255,255,.16)' : '#B8A3CF'),  cursor: onClick ? 'pointer' : 'default',
-      bgcolor: (t) => alpha(t.palette.primary.main, 0.07), '&:hover': onClick ? { bgcolor: (t) => alpha(t.palette.primary.main, 0.12) } : {},
+      flex: '1 1 150px', p: 2, borderRadius: '16px', border: '1.5px solid', cursor: onClick ? 'pointer' : 'default',
+      borderColor: (t: import('@mui/material').Theme) => (color ? alpha(color, 0.55) : t.palette.mode === 'dark' ? 'rgba(255,255,255,.16)' : '#B8A3CF'),
+      bgcolor: (t) => (color ? alpha(color, 0.08) : alpha(t.palette.primary.main, 0.07)),
+      '&:hover': onClick ? { bgcolor: (t) => (color ? alpha(color, 0.14) : alpha(t.palette.primary.main, 0.12)) } : {},
     }}>
       <Typography sx={{ fontSize: 13, opacity: 0.8 }}>{label}</Typography>
-      <Typography sx={{ fontSize: 28, fontWeight: 800, lineHeight: 1.4 }} dir="ltr" component="div" style={{ textAlign: 'start' }}>{value}</Typography>
+      <Typography sx={{ fontSize: 28, fontWeight: 800, lineHeight: 1.4, color: color ?? 'inherit' }} dir="ltr" component="div" style={{ textAlign: 'start' }}>{value}</Typography>
     </Box>
   );
 }

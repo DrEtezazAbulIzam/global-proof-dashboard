@@ -3,6 +3,7 @@ import { Box, Card, CardContent, Stack, Typography, alpha } from '@mui/material'
 import { api, type AdminStats, type Usage } from '../api';
 import { useI18n } from '../i18n';
 import { Bar, Tile } from './common';
+import Donut from './Donut';
 
 const SEV_COLORS: Record<string, string> = { critical: '#E5484D', major: '#F76B15', minor: '#0091FF', neutral: '#8E8C99' };
 const LEVEL_COLORS = ['#311B42', '#703E98', '#BB97D8', '#9AA800'];
@@ -35,30 +36,50 @@ export default function Overview({ go }: { go: (v: 'users' | 'reports' | 'messag
     <Stack spacing={2.5}>
       <Typography variant="h5">{s.overview}</Typography>
       <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 1.5 }} data-testid="stats">
-        <Tile label={s.usersCount} value={v(st?.users)} onClick={() => go('users')} testid="tile-users" />
-        <Tile label={s.verified} value={v(st?.verified_users)} />
-        <Tile label={s.deletedUsers} value={v(st?.deleted_users)} />
-        <Tile label={s.pendingUsers} value={v(st?.pending_users)} />
-        <Tile label={s.reportsCount} value={v(st?.reports)} onClick={() => go('reports')} testid="tile-reports" />
-        <Tile label={s.reports30} value={v(st?.reports_30d)} />
-        <Tile label={s.devices} value={v(st?.active_devices)} />
-        <Tile label={s.openMessages} value={v(st?.open_tickets)} onClick={() => go('messages')} testid="tile-messages" />
+        <Tile label={s.usersCount} value={v(st?.users)} onClick={() => go('users')} testid="tile-users"  color="#703E98" />
+        <Tile label={s.verified} value={v(st?.verified_users)}  color="#0E8A7E" />
+        <Tile label={s.deletedUsers} value={v(st?.deleted_users)}  color="#8E8C99" />
+        <Tile label={s.pendingUsers} value={v(st?.pending_users)}  color="#D9730D" />
+        <Tile label={s.reportsCount} value={v(st?.reports)} onClick={() => go('reports')} testid="tile-reports"  color="#311B42" />
+        <Tile label={s.reports30} value={v(st?.reports_30d)}  color="#0091FF" />
+        <Tile label={s.devices} value={v(st?.active_devices)}  color="#B57BD8" />
+        <Tile label={s.openMessages} value={v(st?.open_tickets)} onClick={() => go('messages')} testid="tile-messages"  color="#E5484D" />
       </Stack>
       <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 1.5 }}>
-        <Tile label={s.pages} value={v(u?.pages)} />
-        <Tile label={s.words} value={v(u?.words)} />
-        <Tile label={s.errors} value={v(u?.errors)} />
-        <Tile label={s.avgScore} value={u ? u.avg_score : '—'} />
-        <Tile label={s.passRate} value={u?.reports ? `${Math.round((u.passed / u.reports) * 100)}%` : '—'} />
+        <Tile label={s.pages} value={v(u?.pages)}  color="#703E98" />
+        <Tile label={s.words} value={v(u?.words)}  color="#0E8A7E" />
+        <Tile label={s.errors} value={v(u?.errors)}  color="#8E8C99" />
+        <Tile label={s.avgScore} value={u ? u.avg_score : '—'}  color="#D9730D" />
+        <Tile label={s.passRate} value={u?.reports ? `${Math.round((u.passed / u.reports) * 100)}%` : '—'}  color="#311B42" />
+      </Stack>
+
+      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
+        <Card sx={{ flex: 1 }}><CardContent>
+          <Typography variant="h6" sx={{ mb: 2 }}>{s.usersCount}</Typography>
+          <Donut center={{ value: v(st?.users) }} rows={[
+            { label: s.verified, n: st?.verified_users ?? 0, color: '#0E8A7E' },
+            { label: s.pendingUsers, n: st?.pending_users ?? 0, color: '#D9730D' },
+            { label: s.deletedUsers, n: st?.deleted_users ?? 0, color: '#8E8C99' },
+          ]} />
+        </CardContent></Card>
+        <Card sx={{ flex: 1 }}><CardContent>
+          <Typography variant="h6" sx={{ mb: 2 }}>{s.reportsCount}</Typography>
+          <Donut center={{ value: v(u?.reports) }} rows={[
+            { label: s.passed, n: u?.passed ?? 0, color: '#0E8A7E' },
+            { label: s.failed, n: (u?.reports ?? 0) - (u?.passed ?? 0), color: '#D9730D' },
+          ]} />
+        </CardContent></Card>
       </Stack>
 
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
         <Card sx={{ flex: 1 }}><CardContent>
           <Typography variant="h6" sx={{ mb: 2 }}>{s.byLevel}</Typography>
+          <Box sx={{ mb: 2 }}><Donut legend={false} center={{ value: v(u?.errors) }} rows={levels.map(([lv, n]) => ({ label: `${s.level} ${lv}`, n, color: LEVEL_COLORS[+lv - 1] }))} /></Box>
           {levels.map(([lv, n]) => <Bar key={lv} label={`${s.level} ${lv}`} value={n} max={maxLevel} color={LEVEL_COLORS[+lv - 1]} />)}
         </CardContent></Card>
         <Card sx={{ flex: 1 }}><CardContent>
           <Typography variant="h6" sx={{ mb: 2 }}>{s.bySeverity}</Typography>
+          <Box sx={{ mb: 2 }}><Donut legend={false} center={{ value: v(u?.errors) }} rows={sevs.map(([k, n]) => ({ label: s.severity[k], n, color: SEV_COLORS[k] }))} /></Box>
           {sevs.map(([k, n]) => <Bar key={k} label={s.severity[k]} value={n} max={maxSev} color={SEV_COLORS[k]} />)}
         </CardContent></Card>
       </Stack>
