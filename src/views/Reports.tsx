@@ -1,3 +1,4 @@
+import { dur } from './common';
 import { useCallback, useState } from 'react';
 import { Box, Button, Card, CardContent, Chip, Dialog, DialogActions, DialogContent, Stack, Typography } from '@mui/material';
 import OpenIcon from '@mui/icons-material/OpenInNewRounded';
@@ -36,6 +37,9 @@ export default function Reports() {
               <Typography variant="body2" color="text.secondary"><bdi>{r.report_date}</bdi></Typography>
               <Typography variant="body2">{s.pages}: <Box component="span" sx={{ color: '#0E8A7E', fontWeight: 800 }}>{num(r.pages)}</Box></Typography>
               <Typography variant="body2">{s.words}: <Box component="span" sx={{ color: '#D9730D', fontWeight: 800 }}>{num(r.words)}</Box></Typography>
+              {r.check_seconds != null && <Typography variant="body2">{s.checkTime}: <Box component="span" sx={{ color: '#0091FF', fontWeight: 800 }}>{dur(s, r.check_seconds)}</Box>
+                {r.check_platform && <Box component="span" sx={{ opacity: 0.7 }}> · {r.check_platform === 'android' ? s.devAndroid : r.check_platform === 'ios' ? s.devIos : s.devWeb}</Box>}</Typography>}
+              {r.server_seconds != null && <Typography variant="body2">{s.serverTime}: <Box component="span" sx={{ color: '#B57BD8', fontWeight: 800 }}>{dur(s, r.server_seconds)}</Box></Typography>}
               <Typography variant="body2" color="text.secondary">{s.reviewer}: {r.reviewer_name}</Typography>
               <Typography variant="body2" color="text.secondary">{s.owner}: <bdi>{r.user_email}</bdi></Typography>
               <Box sx={{ display: 'flex', gap: 1, mt: 1.2, flexWrap: 'wrap' }}>

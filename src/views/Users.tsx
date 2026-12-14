@@ -3,6 +3,7 @@ import { Avatar, Box, Button, Card, CardContent, Chip, Stack, Typography } from 
 import { api, type AdminUser, type User } from '../api';
 import { useI18n } from '../i18n';
 import { Empty, Search } from './common';
+import { dur } from './common';
 import AddIcon from '@mui/icons-material/PersonAddAlt1Rounded';
 import LoginAsIcon from '@mui/icons-material/LoginRounded';
 
@@ -51,8 +52,9 @@ export default function Users({ me, onAdd }: { me: User; onAdd: () => void }) {
                   {!u.approved && u.disabled && <Chip size="small" color="error" label={s.rejected} data-testid="rejected-chip" />}
                 </Stack>
                 <Typography variant="body2" color="text.secondary" dir="ltr" sx={{ textAlign: 'start' }}>{u.email}</Typography>
-                <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', columnGap: 1.5, rowGap: 0.25, mt: 0.5 }}>
-                  {[[s.reportsCount, num(u.reports)], [s.devices, num(u.devices)], [s.joined, date(u.created_at)]].map(([k, v]) => (
+                <Stack sx={{ rowGap: 0.25, mt: 0.5 }}>
+                  {[[s.reportsCount, num(u.reports)], [s.devices, num(u.devices)], [s.joined, date(u.created_at)],
+                    ...(u.avg_check_seconds != null ? [[s.avgCheck, dur(s, u.avg_check_seconds)]] : [])].map(([k, v]) => (
                     <Typography key={k} variant="caption" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>{k}: <b>{v}</b></Typography>
                   ))}
                 </Stack>

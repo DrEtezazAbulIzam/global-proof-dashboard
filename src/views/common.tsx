@@ -79,3 +79,10 @@ export function LangSwitch() {
 function Flag({ lang }: { lang: Lang }) {
   return <Box component="img" src={`${import.meta.env.BASE_URL}flags/${lang}.svg`} alt="" sx={{ width: 22, height: 15, borderRadius: '3px', objectFit: 'cover', boxShadow: '0 0 0 1px rgba(0,0,0,.12)', flexShrink: 0 }} />;
 }
+
+/** 26 → "26 s", 80 → "1 min 20 s". */
+export function dur(s: { secs: string; minSecs: string }, seconds: number | null | undefined): string {
+  if (seconds === null || seconds === undefined) return '—';
+  const n = Math.round(seconds);
+  return n < 60 ? s.secs.replace('{n}', String(n)) : s.minSecs.replace('{m}', String(Math.floor(n / 60))).replace('{s}', String(n % 60));
+}

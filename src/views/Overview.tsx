@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Box, Card, CardContent, Stack, Typography, alpha } from '@mui/material';
 import { api, type AdminStats, type Usage } from '../api';
 import { useI18n } from '../i18n';
-import { Bar, Tile } from './common';
+import { Bar, Tile, dur } from './common';
 import Donut from './Donut';
 
 const SEV_COLORS: Record<string, string> = { critical: '#E5484D', major: '#F76B15', minor: '#0091FF', neutral: '#8E8C99' };
@@ -70,6 +70,34 @@ export default function Overview({ go }: { go: (v: 'users' | 'reports' | 'messag
           ]} />
         </CardContent></Card>
       </Stack>
+
+      {u?.check && u.check.count > 0 && (
+        <Card data-testid="check-times"><CardContent>
+          <Typography variant="h6" sx={{ mb: 2 }}>{s.checkTime}</Typography>
+          <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5}>
+            <Stack spacing={1} sx={{ flex: 1 }}>
+              {([
+                [s.avgCheck, dur(s, u.check.avg_seconds), '#0091FF'],
+                [s.perPageTime, dur(s, u.check.per_page_seconds), '#0E8A7E'],
+                [s.fastest, dur(s, u.check.fastest), '#703E98'],
+                [s.slowest, dur(s, u.check.slowest), '#D9730D'],
+                ...(u.check.server_avg_seconds !== null ? [[s.serverTime, dur(s, u.check.server_avg_seconds), '#B57BD8']] : []),
+              ] as [string, string, string][]).map(([label, value, col]) => (
+                <Box key={label} sx={{ display: 'flex', alignItems: 'center', px: 1.5, py: 1, borderRadius: '14px', border: `1.5px solid ${alpha(col, 0.5)}`, bgcolor: alpha(col, 0.08) }}>
+                  <Typography sx={{ flex: 1, fontWeight: 600 }}>{label}</Typography>
+                  <Typography sx={{ fontWeight: 800, color: col }}>{value}</Typography>
+                </Box>
+              ))}
+            </Stack>
+            <Box sx={{ flex: 1 }}>
+              <Typography sx={{ fontWeight: 700, mb: 1.5 }}>{s.byDevice}</Typography>
+              <Donut center={{ value: u.check.count }} rows={Object.entries(u.check.by_platform).map(([k, p]) => ({
+                label: `${k === 'android' ? s.devAndroid : k === 'ios' ? s.devIos : s.devWeb} · ${dur(s, p.avg_seconds)}`,
+                n: p.count, color: k === 'android' ? '#0E8A7E' : k === 'ios' ? '#0091FF' : '#703E98' }))} />
+            </Box>
+          </Stack>
+        </CardContent></Card>
+      )}
 
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
         <Card sx={{ flex: 1 }}><CardContent>
