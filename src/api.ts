@@ -14,7 +14,9 @@ export interface CheckTimes {
   count: number; avg_seconds: number | null; per_page_seconds: number | null; fastest: number | null; slowest: number | null;
   server_avg_seconds: number | null; by_platform: Record<string, { count: number; avg_seconds: number }>;
 }
+export interface CheckTotals { count: number; pages: number; words: number; errors: number; by_level: Record<string, number>; by_severity: Record<string, number> }
 export interface Usage {
+  checks?: CheckTotals;
   check?: CheckTimes;
   feedback?: Record<string, { found: number; dismissed: number }>;
   reports: number; pages: number; words: number; errors: number; per_1000: number; avg_score: number; passed: number;

@@ -18,8 +18,10 @@ export default function Overview({ go }: { go: (v: 'users' | 'reports' | 'messag
 
   const v = (n: number | undefined) => (n === undefined ? '—' : num(n));
   // always the four levels and the last six months, so the charts are readable even before any report
-  const levels = ['1', '2', '3', '4'].map((lv) => [lv, (u?.by_level ?? {})[lv] ?? 0] as const);
-  const sevs = ['critical', 'major', 'minor', 'neutral'].map((k) => [k, u?.by_severity[k] ?? 0] as const);
+  // every file checked on the platform (with or without a report); before checks were recorded, the reports
+  const t = u?.checks?.count ? u.checks : u ? { count: u.reports, pages: u.pages, words: u.words, errors: u.errors, by_level: u.by_level, by_severity: u.by_severity } : undefined;
+  const levels = ['1', '2', '3', '4'].map((lv) => [lv, (t?.by_level ?? {})[lv] ?? 0] as const);
+  const sevs = ['critical', 'major', 'minor', 'neutral'].map((k) => [k, t?.by_severity[k] ?? 0] as const);
   const maxLevel = Math.max(1, ...levels.map(([, n]) => n));
   const maxSev = Math.max(1, ...sevs.map(([, n]) => n));
   const known = new Map((u?.months ?? []).map((m) => [m.month, m]));
@@ -47,9 +49,10 @@ export default function Overview({ go }: { go: (v: 'users' | 'reports' | 'messag
         <Tile label={s.openMessages} value={v(st?.open_tickets)} onClick={() => go('messages')} testid="tile-messages"  color="#E5484D" />
       </Stack>
       <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 1.5 }}>
-        <Tile label={s.pages} value={v(u?.pages)}  color="#703E98" />
-        <Tile label={s.words} value={v(u?.words)}  color="#0E8A7E" />
-        <Tile label={s.errors} value={v(u?.errors)}  color="#8E8C99" />
+        <Tile label={s.filesChecked} value={v(t?.count)}  color="#0091FF" />
+        <Tile label={s.pages} value={v(t?.pages)}  color="#703E98" />
+        <Tile label={s.words} value={v(t?.words)}  color="#0E8A7E" />
+        <Tile label={s.errors} value={v(t?.errors)}  color="#8E8C99" />
         <Tile label={s.avgScore} value={u ? u.avg_score : '—'}  color="#D9730D" />
         <Tile label={s.passRate} value={u?.reports ? `${Math.round((u.passed / u.reports) * 100)}%` : '—'}  color="#311B42" />
       </Stack>
@@ -105,12 +108,12 @@ export default function Overview({ go }: { go: (v: 'users' | 'reports' | 'messag
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
         <Card sx={{ flex: 1 }}><CardContent>
           <Typography variant="h6" sx={{ mb: 2 }}>{s.byLevel}</Typography>
-          <Box sx={{ mb: 2 }}><Donut legend={false} center={{ value: v(u?.errors) }} rows={levels.map(([lv, n]) => ({ label: `${s.level} ${lv}`, n, color: LEVEL_COLORS[+lv - 1] }))} /></Box>
+          <Box sx={{ mb: 2 }}><Donut legend={false} center={{ value: v(t?.errors) }} rows={levels.map(([lv, n]) => ({ label: `${s.level} ${lv}`, n, color: LEVEL_COLORS[+lv - 1] }))} /></Box>
           {levels.map(([lv, n]) => <Bar key={lv} label={`${s.level} ${lv}`} value={n} max={maxLevel} color={LEVEL_COLORS[+lv - 1]} />)}
         </CardContent></Card>
         <Card sx={{ flex: 1 }}><CardContent>
           <Typography variant="h6" sx={{ mb: 2 }}>{s.bySeverity}</Typography>
-          <Box sx={{ mb: 2 }}><Donut legend={false} center={{ value: v(u?.errors) }} rows={sevs.map(([k, n]) => ({ label: s.severity[k], n, color: SEV_COLORS[k] }))} /></Box>
+          <Box sx={{ mb: 2 }}><Donut legend={false} center={{ value: v(t?.errors) }} rows={sevs.map(([k, n]) => ({ label: s.severity[k], n, color: SEV_COLORS[k] }))} /></Box>
           {sevs.map(([k, n]) => <Bar key={k} label={s.severity[k]} value={n} max={maxSev} color={SEV_COLORS[k]} />)}
         </CardContent></Card>
       </Stack>
