@@ -44,7 +44,9 @@ export default function Messages({ onChange }: { onChange: (open: number) => voi
                 <Typography sx={{ fontWeight: 800, flex: 1 }}>{t.subject}</Typography>
                 <Chip size="small" color={color[t.status]} label={s[t.status]} />
               </Stack>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t.name} · <span dir="ltr">{t.email}</span> · {date(t.created_at)}</Typography>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>{t.name}</Typography>
+              <Typography variant="body2" color="text.secondary" dir="ltr" sx={{ textAlign: 'start' }}>{t.email}</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}><bdi>{date(t.created_at)}</bdi></Typography>
               <Typography sx={{ whiteSpace: 'pre-wrap', mb: 1.5 }} dir="auto">{t.message}</Typography>
               <TextField fullWidth size="small" multiline minRows={1} label={s.note} value={notes[t.id] ?? t.admin_note ?? ''}
                 onChange={(e) => setNotes((n) => ({ ...n, [t.id]: e.target.value }))} sx={{ mb: 1 }} />

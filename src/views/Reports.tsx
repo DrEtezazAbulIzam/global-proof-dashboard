@@ -33,9 +33,9 @@ export default function Reports() {
                   : <Chip size="small" color={r.passed ? 'success' : 'warning'} label={`${s.score} ${r.score} · ${r.passed ? s.passed : s.failed}`} />}
               </Stack>
               <Typography variant="body2" dir="ltr" sx={{ textAlign: 'start', fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontSize: 13, opacity: 0.85 }}>{r.reference}</Typography>
-              <Typography variant="body2" color="text.secondary">
-                <bdi>{r.report_date}</bdi> · {num(r.pages)} {s.pages} · {num(r.words)} {s.words}
-              </Typography>
+              <Typography variant="body2" color="text.secondary"><bdi>{r.report_date}</bdi></Typography>
+              <Typography variant="body2">{s.pages}: <Box component="span" sx={{ color: '#0E8A7E', fontWeight: 800 }}>{num(r.pages)}</Box></Typography>
+              <Typography variant="body2">{s.words}: <Box component="span" sx={{ color: '#D9730D', fontWeight: 800 }}>{num(r.words)}</Box></Typography>
               <Typography variant="body2" color="text.secondary">{s.reviewer}: {r.reviewer_name}</Typography>
               <Typography variant="body2" color="text.secondary">{s.owner}: <bdi>{r.user_email}</bdi></Typography>
               <Box sx={{ display: 'flex', gap: 1, mt: 1.2, flexWrap: 'wrap' }}>
