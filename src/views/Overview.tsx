@@ -4,6 +4,7 @@ import { api, type AdminStats, type Usage } from '../api';
 import { useI18n } from '../i18n';
 import { Bar, Tile, dur } from './common';
 import Donut from './Donut';
+import PrecisionCard from './PrecisionCard';
 
 const SEV_COLORS: Record<string, string> = { critical: '#E5484D', major: '#F76B15', minor: '#0091FF', neutral: '#8E8C99' };
 const LEVEL_COLORS = ['#311B42', '#703E98', '#BB97D8', '#9AA800'];
@@ -70,6 +71,8 @@ export default function Overview({ go }: { go: (v: 'users' | 'reports' | 'messag
           ]} />
         </CardContent></Card>
       </Stack>
+
+      {u?.feedback && <PrecisionCard feedback={u.feedback} />}
 
       {u?.check && u.check.count > 0 && (
         <Card data-testid="check-times"><CardContent>
