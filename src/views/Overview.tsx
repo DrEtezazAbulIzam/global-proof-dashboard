@@ -15,11 +15,20 @@ export default function Overview({ go }: { go: (v: 'users' | 'reports' | 'messag
   useEffect(() => { api.stats().then(setSt).catch(() => {}); api.usage().then(setU).catch(() => {}); }, []);
 
   const v = (n: number | undefined) => (n === undefined ? '—' : num(n));
-  const levels = Object.entries(u?.by_level ?? {}).sort(([a], [b]) => +a - +b);
+  // always the four levels and the last six months, so the charts are readable even before any report
+  const levels = ['1', '2', '3', '4'].map((lv) => [lv, (u?.by_level ?? {})[lv] ?? 0] as const);
   const sevs = ['critical', 'major', 'minor', 'neutral'].map((k) => [k, u?.by_severity[k] ?? 0] as const);
   const maxLevel = Math.max(1, ...levels.map(([, n]) => n));
   const maxSev = Math.max(1, ...sevs.map(([, n]) => n));
-  const months = [...(u?.months ?? [])].sort((a, b) => a.month.localeCompare(b.month)).slice(-12);
+  const known = new Map((u?.months ?? []).map((m) => [m.month, m]));
+  const now = new Date();
+  const last6 = Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  });
+  const extra = [...known.keys()].filter((k) => !last6.includes(k)).sort().slice(-6);
+  const months = [...new Set([...extra, ...last6])].sort().slice(-12)
+    .map((k) => known.get(k) ?? { month: k, reports: 0, pages: 0, errors: 0 });
   const maxMonth = Math.max(1, ...months.map((m) => m.reports));
 
   return (
@@ -46,7 +55,7 @@ export default function Overview({ go }: { go: (v: 'users' | 'reports' | 'messag
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
         <Card sx={{ flex: 1 }}><CardContent>
           <Typography variant="h6" sx={{ mb: 2 }}>{s.byLevel}</Typography>
-          {levels.length ? levels.map(([lv, n]) => <Bar key={lv} label={`${s.level} ${lv}`} value={n} max={maxLevel} color={LEVEL_COLORS[+lv - 1]} />) : <Typography color="text.secondary">{s.empty}</Typography>}
+          {levels.map(([lv, n]) => <Bar key={lv} label={`${s.level} ${lv}`} value={n} max={maxLevel} color={LEVEL_COLORS[+lv - 1]} />)}
         </CardContent></Card>
         <Card sx={{ flex: 1 }}><CardContent>
           <Typography variant="h6" sx={{ mb: 2 }}>{s.bySeverity}</Typography>
@@ -56,13 +65,13 @@ export default function Overview({ go }: { go: (v: 'users' | 'reports' | 'messag
 
       <Card><CardContent>
         <Typography variant="h6" sx={{ mb: 2 }}>{s.byMonth}</Typography>
-        {months.length === 0 ? <Typography color="text.secondary">{s.empty}</Typography> : (
-          <Box dir="ltr" sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 1, height: 180, overflowX: 'auto', pb: 0.5 }} data-testid="months">
+        {(
+          <Box dir="ltr" sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around', gap: 1, height: 180, overflowX: 'auto', pb: 0.5, borderBottom: '1.5px solid', borderColor: 'divider' }} data-testid="months">
             {months.map((m) => (
-              <Box key={m.month} sx={{ flex: '0 0 64px', display: 'flex', flexDirection: 'column', alignItems: 'center', height: 1, justifyContent: 'flex-end' }}
+              <Box key={m.month} sx={{ flex: '1 0 44px', maxWidth: 80, display: 'flex', flexDirection: 'column', alignItems: 'center', height: 1, justifyContent: 'flex-end' }}
                 title={`${m.month}: ${m.reports} · ${s.pages} ${m.pages} · ${s.errors} ${m.errors}`}>
                 <Typography sx={{ fontSize: 12, fontWeight: 700 }}>{m.reports}</Typography>
-                <Box sx={{ width: '70%', height: `${(m.reports / maxMonth) * 120}px`, minHeight: 4, borderRadius: '8px 8px 2px 2px',
+                <Box sx={{ width: '70%', height: `${(m.reports / maxMonth) * 120}px`, minHeight: 4, borderRadius: '8px 8px 2px 2px', opacity: m.reports ? 1 : 0.25,
                   backgroundImage: (t) => `linear-gradient(180deg, ${t.palette.primary.main}, ${alpha(t.palette.primary.main, 0.55)})` }} />
                 <Typography sx={{ fontSize: 11, opacity: 0.75, mt: 0.5 }}>{`${m.month.slice(5)}/${m.month.slice(0, 4)}`}</Typography>
               </Box>

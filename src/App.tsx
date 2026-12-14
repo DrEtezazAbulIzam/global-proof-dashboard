@@ -50,7 +50,7 @@ export default function App() {
   const labels: Record<View, string> = { overview: s.overview, users: s.users, reports: s.reports, messages: s.messages, settings: s.settings };
 
   return (
-    <Box sx={{ minHeight: '100dvh', pb: wide ? 4 : 10 }}>
+    <Box sx={{ minHeight: '100dvh', pb: wide ? 4 : 'calc(96px + env(safe-area-inset-bottom))' }}>
       <AppBar position="sticky" color="inherit" elevation={0} sx={{ borderBottom: 1, borderColor: 'divider', backdropFilter: 'blur(8px)', bgcolor: 'background.paper' }}>
         <Toolbar sx={{ gap: 1.5 }}>
           <Box component="img" src="/icon-192.png" alt="" sx={{ width: 34, height: 34, borderRadius: '9px' }} />
@@ -90,11 +90,29 @@ export default function App() {
         {view === 'settings' && <Settings />}
       </Container>
 
+      {/* phone: a floating bar; the current page gets a lime pill behind its icon */}
       {!wide && (
-        <Box sx={{ position: 'fixed', insetInline: 0, bottom: 0, zIndex: 10, bgcolor: 'background.paper', borderTop: 1, borderColor: 'divider', pb: 'env(safe-area-inset-bottom)' }}>
-          <Tabs value={view} onChange={(_, v) => go(v)} variant="fullWidth">
-            {VIEWS.map((v) => <Tab key={v} value={v} icon={icons[v]} label={labels[v]} sx={{ minHeight: 62, minWidth: 0, fontSize: 11.5, px: 0.25 }} data-testid={`tab-${v}`} />)}
-          </Tabs>
+        <Box component="nav" sx={{ position: 'fixed', insetInline: 12, bottom: 'calc(10px + env(safe-area-inset-bottom))', zIndex: 10,
+          display: 'flex', justifyContent: 'space-around', px: 0.5, py: 0.75, borderRadius: '22px',
+          bgcolor: (t) => (t.palette.mode === 'dark' ? '#26152F' : '#FFFFFF'),
+          border: '1.5px solid', borderColor: (t) => (t.palette.mode === 'dark' ? 'rgba(255,255,255,.18)' : '#B8A3CF'),
+          boxShadow: '0 14px 34px -14px rgba(49,27,66,.55)' }}>
+          {VIEWS.map((v) => {
+            const on = v === view;
+            return (
+              <Box key={v} component="button" onClick={() => go(v)} data-testid={`tab-${v}`} aria-current={on ? 'page' : undefined}
+                sx={{ flex: 1, minWidth: 0, border: 0, background: 'none', cursor: 'pointer', font: 'inherit', color: on ? 'text.primary' : 'text.secondary',
+                  display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.25, py: 0.25, WebkitTapHighlightColor: 'transparent' }}>
+                <Box sx={{ width: 52, height: 30, borderRadius: '999px', display: 'grid', placeItems: 'center', transition: 'background .2s',
+                  bgcolor: on ? 'secondary.main' : 'transparent', color: on ? '#311B42' : 'inherit', '& svg': { fontSize: 22 } }}>
+                  {icons[v]}
+                </Box>
+                <Typography component="span" sx={{ fontSize: 11, fontWeight: on ? 800 : 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 1 }}>
+                  {s.nav[v]}
+                </Typography>
+              </Box>
+            );
+          })}
         </Box>
       )}
     </Box>

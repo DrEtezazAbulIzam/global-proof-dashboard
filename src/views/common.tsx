@@ -9,7 +9,7 @@ import { LANGS, useI18n, type Lang } from '../i18n';
 export function Tile({ label, value, onClick, testid }: { label: string; value: ReactNode; onClick?: () => void; testid?: string }) {
   return (
     <Box onClick={onClick} data-testid={testid} sx={{
-      flex: '1 1 150px', p: 2, borderRadius: '16px', border: '1.5px solid', borderColor: (t: import('@mui/material').Theme) => (t.palette.mode === 'dark' ? 'rgba(255,255,255,.16)' : '#CDBFDD'),  cursor: onClick ? 'pointer' : 'default',
+      flex: '1 1 150px', p: 2, borderRadius: '16px', border: '1.5px solid', borderColor: (t: import('@mui/material').Theme) => (t.palette.mode === 'dark' ? 'rgba(255,255,255,.16)' : '#B8A3CF'),  cursor: onClick ? 'pointer' : 'default',
       bgcolor: (t) => alpha(t.palette.primary.main, 0.07), '&:hover': onClick ? { bgcolor: (t) => alpha(t.palette.primary.main, 0.12) } : {},
     }}>
       <Typography sx={{ fontSize: 13, opacity: 0.8 }}>{label}</Typography>

@@ -3,12 +3,15 @@ import { Avatar, Box, Button, Card, CardContent, Chip, Stack, Typography } from 
 import { api, type AdminUser, type User } from '../api';
 import { useI18n } from '../i18n';
 import { Empty, Search } from './common';
+import NewUserDialog from './NewUserDialog';
+import AddIcon from '@mui/icons-material/PersonAddAlt1Rounded';
 
 /** Accounts: search, disable / enable (signs the account out of every device), grant or remove admin. */
 export default function Users({ me }: { me: User }) {
   const { s, num, date } = useI18n();
   const [rows, setRows] = useState<AdminUser[] | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
+  const [adding, setAdding] = useState(false);
   const search = useCallback((q: string) => { api.users(q).then(setRows).catch(() => setRows([])); }, []);
 
   const update = async (u: AdminUser, body: { disabled?: boolean; role?: 'user' | 'admin'; restore?: boolean; approved?: boolean; reject?: boolean }) => {
@@ -24,7 +27,11 @@ export default function Users({ me }: { me: User }) {
 
   return (
     <>
-      <Typography variant="h5" sx={{ mb: 2 }}>{s.users}{rows ? ` (${num(rows.length)})` : ''}</Typography>
+      <Stack direction="row" sx={{ mb: 2, alignItems: 'center', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
+        <Typography variant="h5">{s.users}{rows ? ` (${num(rows.length)})` : ''}</Typography>
+        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setAdding(true)} data-testid="add-user">{s.newUser}</Button>
+      </Stack>
+      <NewUserDialog open={adding} onClose={() => setAdding(false)} onCreated={(u) => setRows((xs) => [u, ...(xs ?? [])])} />
       <Search placeholder={s.search} onSearch={search} />
       {rows?.length === 0 && <Empty />}
       <Stack spacing={1.2} data-testid="users">
