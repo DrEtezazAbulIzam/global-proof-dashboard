@@ -110,8 +110,10 @@ export default function App() {
         <Box component="nav" sx={{ position: 'fixed', insetInline: 0, bottom: 0, zIndex: 10, display: 'flex',
           height: 'calc(80px + env(safe-area-inset-bottom))', pb: 'env(safe-area-inset-bottom)',
           bgcolor: (t) => (t.palette.mode === 'dark' ? '#26152F' : '#FFFFFF'),
-          borderTop: '1.5px solid', borderColor: (t) => (t.palette.mode === 'dark' ? 'rgba(255,255,255,.14)' : '#D9CCE6'),
-          boxShadow: '0 -6px 20px -14px rgba(49,27,66,.35)' }}>
+          // rounded like before, but sitting on the screen edge: no gap under it
+          borderTopLeftRadius: 26, borderTopRightRadius: 26,
+          border: '1.5px solid', borderBottom: 0, borderColor: (t) => (t.palette.mode === 'dark' ? 'rgba(255,255,255,.18)' : '#B8A3CF'),
+          boxShadow: '0 -10px 28px -14px rgba(49,27,66,.45)' }}>
           {VIEWS.map((v) => {
             const on = v === tab;
             const icon = on ? icons[v] : outlined[v];
