@@ -3,15 +3,17 @@ import { Avatar, Box, Button, Card, CardContent, Chip, Stack, Typography } from 
 import { api, type AdminUser, type User } from '../api';
 import { useI18n } from '../i18n';
 import { Empty, Search } from './common';
-import NewUserDialog from './NewUserDialog';
 import AddIcon from '@mui/icons-material/PersonAddAlt1Rounded';
+import LoginAsIcon from '@mui/icons-material/LoginRounded';
 
 /** Accounts: search, disable / enable (signs the account out of every device), grant or remove admin. */
-export default function Users({ me }: { me: User }) {
+// the app the administrator opens as another user
+const APP_URL = (import.meta.env.VITE_APP_URL as string | undefined) ?? 'https://global-proof.elcdt.com/app/';
+
+export default function Users({ me, onAdd }: { me: User; onAdd: () => void }) {
   const { s, num, date } = useI18n();
   const [rows, setRows] = useState<AdminUser[] | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
-  const [adding, setAdding] = useState(false);
   const search = useCallback((q: string) => { api.users(q).then(setRows).catch(() => setRows([])); }, []);
 
   const update = async (u: AdminUser, body: { disabled?: boolean; role?: 'user' | 'admin'; restore?: boolean; approved?: boolean; reject?: boolean }) => {
@@ -29,9 +31,8 @@ export default function Users({ me }: { me: User }) {
     <>
       <Stack direction="row" sx={{ mb: 2, alignItems: 'center', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
         <Typography variant="h5">{s.users}{rows ? ` (${num(rows.length)})` : ''}</Typography>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setAdding(true)} data-testid="add-user">{s.newUser}</Button>
+        <Button variant="contained" startIcon={<AddIcon />} onClick={onAdd} data-testid="add-user">{s.newUser}</Button>
       </Stack>
-      <NewUserDialog open={adding} onClose={() => setAdding(false)} onCreated={(u) => setRows((xs) => [u, ...(xs ?? [])])} />
       <Search placeholder={s.search} onSearch={search} />
       {rows?.length === 0 && <Empty />}
       <Stack spacing={1.2} data-testid="users">
@@ -71,6 +72,17 @@ export default function Users({ me }: { me: User }) {
                     onClick={() => update(u, { disabled: !u.disabled })} data-testid="toggle-disabled">
                     {u.disabled ? s.enable : s.disable}
                   </Button>}
+                  {!u.deleted_at && (
+                    <Button size="small" variant="outlined" startIcon={<LoginAsIcon />} title={s.impersonateText} data-testid="impersonate"
+                      onClick={async () => {
+                        const w = window.open('about:blank', '_blank');   // opened now, so the browser does not block it
+                        try {
+                          const t = await api.impersonate(u.id);
+                          const payload = btoa(unescape(encodeURIComponent(JSON.stringify(t))));
+                          if (w) w.location.href = `${APP_URL}#/impersonate?s=${encodeURIComponent(payload)}`;
+                        } catch { w?.close(); }
+                      }}>{s.impersonate}</Button>
+                  )}
                   <Button size="small" disabled={busy === u.id} onClick={() => update(u, { role: u.role === 'admin' ? 'user' : 'admin' })} data-testid="toggle-admin">
                     {u.role === 'admin' ? s.removeAdmin : s.makeAdmin}
                   </Button>

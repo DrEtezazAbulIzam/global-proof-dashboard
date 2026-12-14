@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import {
   AppBar, Badge, Box, Container, Divider, IconButton, ListItemIcon, Menu, MenuItem, Switch, Tab, Tabs, Toolbar, Typography,
-  useMediaQuery, useTheme,
+  alpha, useMediaQuery, useTheme,
 } from '@mui/material';
 import DashboardIcon from '@mui/icons-material/SpaceDashboardRounded';
 import PeopleIcon from '@mui/icons-material/PeopleAltRounded';
@@ -17,14 +17,22 @@ import { useColorMode } from './theme';
 import Login from './views/Login';
 import Overview from './views/Overview';
 import Users from './views/Users';
+import NewUserPage from './views/NewUserPage';
 import Reports from './views/Reports';
 import Messages from './views/Messages';
 import Settings from './views/Settings';
 import SettingsIcon from '@mui/icons-material/TuneRounded';
+import DashboardOutline from '@mui/icons-material/SpaceDashboardOutlined';
+import PeopleOutline from '@mui/icons-material/PeopleAltOutlined';
+import ReportOutline from '@mui/icons-material/DescriptionOutlined';
+import MailOutline from '@mui/icons-material/MailOutlined';
+import SettingsOutline from '@mui/icons-material/TuneOutlined';
+import ButtonBase from '@mui/material/ButtonBase';
 
-type View = 'overview' | 'users' | 'reports' | 'messages' | 'settings';
-const VIEWS: View[] = ['overview', 'users', 'reports', 'messages', 'settings'];
-const fromHash = (): View => { const h = location.hash.replace('#/', '') as View; return VIEWS.includes(h) ? h : 'overview'; };
+type Tab = 'overview' | 'users' | 'reports' | 'messages' | 'settings';
+type View = Tab | 'users/new';
+const VIEWS: Tab[] = ['overview', 'users', 'reports', 'messages', 'settings'];
+const fromHash = (): View => { const h = location.hash.replace('#/', ''); return h === 'users/new' ? h : VIEWS.includes(h as Tab) ? (h as Tab) : 'overview'; };
 
 export default function App() {
   const { s } = useI18n();
@@ -42,15 +50,21 @@ export default function App() {
 
   if (!user) return <Login />;
 
-  const icons: Record<View, ReactElement> = {
+  const tab: Tab = view === 'users/new' ? 'users' : view;
+  const icons: Record<Tab, ReactElement> = {
     overview: <DashboardIcon />, users: <PeopleIcon />, reports: <ReportIcon />,
     messages: <Badge color="secondary" badgeContent={open} max={99}><MailIcon /></Badge>,
     settings: <SettingsIcon />,
   };
-  const labels: Record<View, string> = { overview: s.overview, users: s.users, reports: s.reports, messages: s.messages, settings: s.settings };
+  const outlined: Record<Tab, ReactElement> = {
+    overview: <DashboardOutline />, users: <PeopleOutline />, reports: <ReportOutline />,
+    messages: <Badge color="secondary" badgeContent={open} max={99}><MailOutline /></Badge>,
+    settings: <SettingsOutline />,
+  };
+  const labels: Record<Tab, string> = { overview: s.overview, users: s.users, reports: s.reports, messages: s.messages, settings: s.settings };
 
   return (
-    <Box sx={{ minHeight: '100dvh', pb: wide ? 4 : 'calc(84px + env(safe-area-inset-bottom))' }}>
+    <Box sx={{ minHeight: '100dvh', pb: wide ? 4 : 'calc(96px + env(safe-area-inset-bottom))' }}>
       <AppBar position="sticky" color="inherit" elevation={0} sx={{ borderBottom: 1, borderColor: 'divider', backdropFilter: 'blur(8px)', bgcolor: 'background.paper' }}>
         <Toolbar sx={{ gap: 1.5, minHeight: { xs: 64, sm: 68 }, py: 1 }}>
           <Box component="img" src="/icon-192.png" alt="" sx={{ width: 38, height: 38, borderRadius: '10px', flexShrink: 0 }} />
@@ -59,7 +73,7 @@ export default function App() {
             <Typography color="text.secondary" sx={{ lineHeight: 1.25, fontSize: 12.5 }}>{s.title}</Typography>
           </Box>
           {wide && (
-            <Tabs value={view} onChange={(_, v) => go(v)} sx={{ flex: 1, mx: 2 }}>
+            <Tabs value={tab} onChange={(_, v) => go(v)} sx={{ flex: 1, mx: 2 }}>
               {VIEWS.map((v) => <Tab key={v} value={v} label={labels[v]} icon={icons[v]} iconPosition="start" sx={{ minHeight: 64 }} data-testid={`tab-${v}`} />)}
             </Tabs>
           )}
@@ -84,33 +98,37 @@ export default function App() {
 
       <Container maxWidth="lg" sx={{ py: 3 }} key={view} className="tq-page">
         {view === 'overview' && <Overview go={go} />}
-        {view === 'users' && <Users me={user} />}
+        {view === 'users' && <Users me={user} onAdd={() => go('users/new')} />}
+        {view === 'users/new' && <NewUserPage onBack={() => go('users')} />}
         {view === 'reports' && <Reports />}
         {view === 'messages' && <Messages onChange={setOpen} />}
         {view === 'settings' && <Settings />}
       </Container>
 
-      {/* phone: a floating bar; the current page gets a lime pill behind its icon */}
+      {/* phone: Material 3 navigation bar — 80 px, a 64×32 pill behind the active icon, filled icon when active */}
       {!wide && (
-        <Box component="nav" sx={{ position: 'fixed', insetInline: 0, bottom: 0, zIndex: 10,
-          display: 'flex', justifyContent: 'space-around', px: 0.5, pt: 0.75, pb: 'calc(6px + env(safe-area-inset-bottom))',
+        <Box component="nav" sx={{ position: 'fixed', insetInline: 0, bottom: 0, zIndex: 10, display: 'flex',
+          height: 'calc(80px + env(safe-area-inset-bottom))', pb: 'env(safe-area-inset-bottom)',
           bgcolor: (t) => (t.palette.mode === 'dark' ? '#26152F' : '#FFFFFF'),
-          borderTop: '1.5px solid', borderColor: (t) => (t.palette.mode === 'dark' ? 'rgba(255,255,255,.18)' : '#B8A3CF'),
-          boxShadow: '0 -8px 24px -16px rgba(49,27,66,.45)' }}>
+          borderTop: '1.5px solid', borderColor: (t) => (t.palette.mode === 'dark' ? 'rgba(255,255,255,.14)' : '#D9CCE6'),
+          boxShadow: '0 -6px 20px -14px rgba(49,27,66,.35)' }}>
           {VIEWS.map((v) => {
-            const on = v === view;
+            const on = v === tab;
+            const icon = on ? icons[v] : outlined[v];
             return (
-              <Box key={v} component="button" onClick={() => go(v)} data-testid={`tab-${v}`} aria-current={on ? 'page' : undefined}
-                sx={{ flex: 1, minWidth: 0, border: 0, background: 'none', cursor: 'pointer', font: 'inherit', color: on ? 'text.primary' : 'text.secondary',
-                  display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.25, py: 0.25, WebkitTapHighlightColor: 'transparent' }}>
-                <Box sx={{ width: 52, height: 30, borderRadius: '999px', display: 'grid', placeItems: 'center', transition: 'background .2s',
-                  bgcolor: on ? 'secondary.main' : 'transparent', color: on ? '#311B42' : 'inherit', '& svg': { fontSize: 22 } }}>
-                  {icons[v]}
+              <ButtonBase key={v} onClick={() => go(v)} data-testid={`tab-${v}`} aria-current={on ? 'page' : undefined}
+                sx={{ flex: 1, minWidth: 0, flexDirection: 'column', gap: '4px', pt: '12px', pb: '16px', color: on ? 'text.primary' : 'text.secondary',
+                  '&:active .pill': { bgcolor: on ? 'secondary.main' : (t) => alpha(t.palette.text.primary, 0.08) } }}>
+                <Box className="pill" sx={{ width: 64, height: 32, borderRadius: '16px', display: 'grid', placeItems: 'center',
+                  transition: 'background-color .25s, transform .25s', bgcolor: on ? 'secondary.main' : 'transparent', color: on ? '#311B42' : 'inherit',
+                  '& svg': { fontSize: 24 } }}>
+                  {icon}
                 </Box>
-                <Typography component="span" sx={{ fontSize: 11, fontWeight: on ? 800 : 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 1 }}>
+                <Typography component="span" sx={{ fontSize: 12, lineHeight: '16px', letterSpacing: '.3px', fontWeight: on ? 800 : 600,
+                  whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%', px: 0.5 }}>
                   {s.nav[v]}
                 </Typography>
-              </Box>
+              </ButtonBase>
             );
           })}
         </Box>

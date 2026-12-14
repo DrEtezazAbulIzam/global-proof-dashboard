@@ -113,8 +113,9 @@ export const api = {
   stats: () => call<AdminStats>('/admin/stats'),
   usage: () => call<Usage>('/admin/usage'),
   users: (q = '') => call<AdminUser[]>(`/admin/users?q=${encodeURIComponent(q)}`),
-  createUser: (b: { name: string; email: string; password: string; role: 'user' | 'admin'; language: string; notify: boolean }) =>
+  createUser: (b: { name: string; email: string; mode: 'invite' | 'password'; password?: string; role: 'user' | 'admin'; language: string; notify: boolean }) =>
     call<AdminUser>('/admin/users', json('POST', b)),
+  impersonate: (id: number) => call<{ access_token: string; refresh_token: string; user: User }>(`/admin/users/${id}/impersonate`, { method: 'POST' }),
   updateUser: (id: number, body: { disabled?: boolean; role?: 'user' | 'admin'; restore?: boolean; approved?: boolean; reject?: boolean }) => call<User>(`/admin/users/${id}`, json('PATCH', body)),
   reports: (q = '') => call<AdminReport[]>(`/admin/reports?q=${encodeURIComponent(q)}`),
   setRevoked: (reference: string, revoked: boolean) => call<AdminReport>(`/admin/reports/${encodeURIComponent(reference)}`, json('PATCH', { revoked })),

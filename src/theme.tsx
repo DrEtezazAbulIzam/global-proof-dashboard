@@ -65,7 +65,9 @@ export function AppTheme({ children }: { children: ReactNode }) {
       components: {
         MuiCssBaseline: {
           styleOverrides: {
-            html: { WebkitTextSizeAdjust: '100%', scrollBehavior: 'smooth', WebkitTapHighlightColor: 'transparent' },
+            // the strip under the phone's bottom bar (Android gesture area) takes the colour of <html>:
+            // the same colour as the bottom navigation bar, so the bar reaches the screen edge
+            html: { WebkitTextSizeAdjust: '100%', scrollBehavior: 'smooth', WebkitTapHighlightColor: 'transparent', backgroundColor: dark ? '#26152F' : '#FFFFFF' },
             '@keyframes tqIn': { from: { opacity: 0, transform: 'translateY(10px)' }, to: { opacity: 1, transform: 'none' } },
             '.tq-page': { animation: 'tqIn .45s cubic-bezier(.2,.8,.2,1) both' },
             '@media (prefers-reduced-motion: reduce)': {
