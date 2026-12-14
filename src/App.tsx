@@ -28,10 +28,13 @@ import ReportOutline from '@mui/icons-material/DescriptionOutlined';
 import MailOutline from '@mui/icons-material/MailOutlined';
 import SettingsOutline from '@mui/icons-material/TuneOutlined';
 import ButtonBase from '@mui/material/ButtonBase';
+import CheckFiles from './views/CheckFiles';
+import CheckIcon from '@mui/icons-material/FactCheck';
+import CheckOutline from '@mui/icons-material/FactCheckOutlined';
 
-type Tab = 'overview' | 'users' | 'reports' | 'messages' | 'settings';
+type Tab = 'overview' | 'check' | 'users' | 'reports' | 'messages' | 'settings';
 type View = Tab | 'users/new';
-const VIEWS: Tab[] = ['overview', 'users', 'reports', 'messages', 'settings'];
+const VIEWS: Tab[] = ['overview', 'check', 'users', 'reports', 'messages', 'settings'];
 const fromHash = (): View => { const h = location.hash.replace('#/', ''); return h === 'users/new' ? h : VIEWS.includes(h as Tab) ? (h as Tab) : 'overview'; };
 
 export default function App() {
@@ -52,19 +55,19 @@ export default function App() {
 
   const tab: Tab = view === 'users/new' ? 'users' : view;
   const icons: Record<Tab, ReactElement> = {
-    overview: <DashboardIcon />, users: <PeopleIcon />, reports: <ReportIcon />,
+    overview: <DashboardIcon />, check: <CheckIcon />, users: <PeopleIcon />, reports: <ReportIcon />,
     messages: <Badge color="secondary" badgeContent={open} max={99}><MailIcon /></Badge>,
     settings: <SettingsIcon />,
   };
   const outlined: Record<Tab, ReactElement> = {
-    overview: <DashboardOutline />, users: <PeopleOutline />, reports: <ReportOutline />,
+    overview: <DashboardOutline />, check: <CheckOutline />, users: <PeopleOutline />, reports: <ReportOutline />,
     messages: <Badge color="secondary" badgeContent={open} max={99}><MailOutline /></Badge>,
     settings: <SettingsOutline />,
   };
-  const labels: Record<Tab, string> = { overview: s.overview, users: s.users, reports: s.reports, messages: s.messages, settings: s.settings };
+  const labels: Record<Tab, string> = { overview: s.overview, check: s.checkFiles, users: s.users, reports: s.reports, messages: s.messages, settings: s.settings };
 
   return (
-    <Box sx={{ minHeight: '100dvh', pb: wide ? 4 : 'calc(96px + env(safe-area-inset-bottom))' }}>
+    <Box sx={{ minHeight: '100dvh', pb: view === 'check' ? 0 : wide ? 4 : 'calc(96px + env(safe-area-inset-bottom))' }}>
       <AppBar position="sticky" color="inherit" elevation={0} sx={{ borderBottom: 1, borderColor: 'divider', backdropFilter: 'blur(8px)', bgcolor: 'background.paper' }}>
         <Toolbar sx={{ gap: 1.5, minHeight: { xs: 64, sm: 68 }, py: 1 }}>
           <Box component="img" src="/icon-192.png" alt="" sx={{ width: 38, height: 38, borderRadius: '10px', flexShrink: 0 }} />
@@ -96,14 +99,16 @@ export default function App() {
         </Toolbar>
       </AppBar>
 
-      <Container maxWidth="lg" sx={{ py: 3 }} key={view} className="tq-page">
+      {/* checking files: the app itself, full width */}
+      {view === 'check' && <CheckFiles wide={wide} />}
+      {view !== 'check' && <Container maxWidth="lg" sx={{ py: 3 }} key={view} className="tq-page">
         {view === 'overview' && <Overview go={go} />}
         {view === 'users' && <Users me={user} onAdd={() => go('users/new')} />}
         {view === 'users/new' && <NewUserPage onBack={() => go('users')} />}
         {view === 'reports' && <Reports />}
         {view === 'messages' && <Messages onChange={setOpen} />}
         {view === 'settings' && <Settings />}
-      </Container>
+      </Container>}
 
       {/* phone: Material 3 navigation bar — 80 px, a 64×32 pill behind the active icon, filled icon when active */}
       {!wide && (
@@ -121,13 +126,13 @@ export default function App() {
               <ButtonBase key={v} onClick={() => go(v)} data-testid={`tab-${v}`} aria-current={on ? 'page' : undefined}
                 sx={{ flex: 1, minWidth: 0, flexDirection: 'column', gap: '4px', pt: '12px', pb: '16px', color: on ? 'text.primary' : 'text.secondary',
                   '&:active .pill': { bgcolor: on ? 'secondary.main' : (t) => alpha(t.palette.text.primary, 0.08) } }}>
-                <Box className="pill" sx={{ width: 64, height: 32, borderRadius: '16px', display: 'grid', placeItems: 'center',
+                <Box className="pill" sx={{ width: 56, height: 32, borderRadius: '16px', display: 'grid', placeItems: 'center',
                   transition: 'background-color .25s, transform .25s', bgcolor: on ? 'secondary.main' : 'transparent', color: on ? '#311B42' : 'inherit',
                   '& svg': { fontSize: 24 } }}>
                   {icon}
                 </Box>
-                <Typography component="span" sx={{ fontSize: 12, lineHeight: '16px', letterSpacing: '.3px', fontWeight: on ? 800 : 600,
-                  whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%', px: 0.5 }}>
+                <Typography component="span" sx={{ fontSize: 11.5, lineHeight: '16px', letterSpacing: 0, fontWeight: on ? 800 : 600,
+                  whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%', px: 0.25 }}>
                   {s.nav[v]}
                 </Typography>
               </ButtonBase>

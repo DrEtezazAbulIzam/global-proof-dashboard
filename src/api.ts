@@ -121,6 +121,7 @@ export const api = {
   users: (q = '') => call<AdminUser[]>(`/admin/users?q=${encodeURIComponent(q)}`),
   createUser: (b: { name: string; email: string; mode: 'invite' | 'password'; password?: string; role: 'user' | 'admin'; language: string; notify: boolean }) =>
     call<AdminUser>('/admin/users', json('POST', b)),
+  appSession: () => call<{ access_token: string; refresh_token: string; user: User }>('/admin/app-session', { method: 'POST' }),
   impersonate: (id: number) => call<{ access_token: string; refresh_token: string; user: User }>(`/admin/users/${id}/impersonate`, { method: 'POST' }),
   updateUser: (id: number, body: { disabled?: boolean; role?: 'user' | 'admin'; restore?: boolean; approved?: boolean; reject?: boolean }) => call<User>(`/admin/users/${id}`, json('PATCH', body)),
   reports: (q = '') => call<AdminReport[]>(`/admin/reports?q=${encodeURIComponent(q)}`),

@@ -4,7 +4,7 @@ import { load, save } from './storage';
 /** Dashboard strings in Arabic (neutral, formal), English and Turkish. */
 const ar = {
   title: 'لوحة الإدارة',
-  nav: { overview: 'الرئيسية', users: 'الحسابات', reports: 'التقارير', messages: 'الرسائل', settings: 'الإعدادات' },
+  nav: { overview: 'الرئيسية', check: 'التدقيق', users: 'الحسابات', reports: 'التقارير', messages: 'الرسائل', settings: 'الإعدادات' },
   newUser: 'إضافة مستخدم', newUserAccount: 'بيانات الحساب', newUserLanguageHint: 'لغة الواجهة ورسائل البريد الإلكتروني لهذا الحساب.', newUserInvite: 'يختارها صاحب الحساب', newUserInviteText: 'يصله بريد إلكتروني فيه رابط لاختيار كلمة المرور بنفسه، صالح 72 ساعة. لا يعرفها أحد غيره.', newUserSet: 'أحدّدها أنا', newUserSetText: 'تكتب كلمة المرور هنا وترسلها إليه بنفسك، ويمكنه تغييرها لاحقاً.', newUserCreateInvite: 'إنشاء الحساب وإرسال الدعوة', newUserDone: 'أُنشئ الحساب', newUserDoneInvite: 'أُرسلت دعوة لاختيار كلمة المرور إلى', newUserDonePassword: 'الحساب جاهز للدخول بكلمة المرور التي حدّدتها:', newUserBackToList: 'العودة إلى الحسابات', newUserAnother: 'إضافة حساب آخر', back: 'رجوع', show: 'إظهار', hide: 'إخفاء', impersonate: 'الدخول بحسابه', impersonateText: 'يُفتح التطبيق بحساب هذا المستخدم في نافذة جديدة لمدة 8 ساعات، ويظهر ذلك في أجهزته باسم «Administration».', newUserName: 'الاسم', newUserEmail: 'البريد الإلكتروني', newUserPassword: 'كلمة المرور', newUserPasswordHint: '10 أحرف على الأقل.', newUserGenerate: 'كلمة مرور جديدة', newUserRole: 'الصلاحية', roleUser: 'مستخدم', newUserLanguage: 'اللغة', newUserNotify: 'إعلامه بالبريد الإلكتروني بإنشاء الحساب (دون كلمة المرور)', newUserCreate: 'إنشاء الحساب', newUserTaken: 'هذا البريد الإلكتروني مسجّل مسبقاً.', newUserBadEmail: 'البريد الإلكتروني غير صحيح.', copy: 'نسخ', copied: 'نُسخت',
   contactTitle: 'بيانات التواصل', contactHint: 'تظهر للمستخدمين في صفحة «التواصل والدعم» داخل التطبيق.', contactEmail: 'البريد الإلكتروني للتواصل', contactWhatsapp: 'رقم واتساب', contactWhatsappHint: 'أرقام فقط مع رمز الدولة، دون + (مثلاً 963934618750)',
   lhTitle: 'الترويسة الافتراضية للتقارير', lhHint: 'تظهر في تقارير كل المستخدمين الذين لم يغيّروها، ويمكن لكل مستخدم تعديل ترويسته من حسابه.', lhCustom: 'مخصّصة', lhBuiltIn: 'جامعة حلب (المدمجة)', lhChangeLogo: 'تغيير الشعار', lhNoLogo: 'بلا شعار', lhName: 'اسم الجهة', lhName2: 'السطر الثاني (مثلاً الاسم بالعربية)', lhUnit: 'الكلية / القسم', lhReset: 'العودة إلى ترويسة جامعة حلب',
@@ -23,6 +23,7 @@ const ar = {
   usersCount: 'المستخدمون', verified: 'حسابات مؤكَّدة', reportsCount: 'التقارير', reports30: 'تقارير آخر 30 يوماً',
   devices: 'أجهزة مسجّلة الدخول', openMessages: 'رسائل مفتوحة',
   checkTime: 'مدة التدقيق', avgCheck: 'متوسط مدة التدقيق', perPageTime: 'لكل صفحة', fastest: 'الأسرع', slowest: 'الأبطأ', serverTime: 'مدة المستويين 3 و4', byDevice: 'حسب نوع الجهاز', secs: '{n} ث', minSecs: '{m} د {s} ث', devAndroid: 'أندرويد', devIos: 'آيفون', devWeb: 'المتصفح',
+  checkFiles: 'تدقيق ملف', checkUnavailable: 'تعذّر فتح التدقيق الآن. يُرجى المحاولة لاحقاً.',
   pages: 'الصفحات', words: 'الكلمات', errors: 'الأخطاء', avgScore: 'متوسط درجة الجودة', passRate: 'نسبة النجاح',
   byMonth: 'حسب الشهر', byLevel: 'الأخطاء حسب المستوى', bySeverity: 'الأخطاء حسب الخطورة',
   month: 'الشهر', level: 'المستوى',
@@ -51,7 +52,7 @@ type Strings = typeof ar;
 
 const en: Strings = {
   title: 'Admin dashboard',
-  nav: { overview: 'Home', users: 'Users', reports: 'Reports', messages: 'Messages', settings: 'Settings' },
+  nav: { overview: 'Home', check: 'Check', users: 'Users', reports: 'Reports', messages: 'Messages', settings: 'Settings' },
   newUser: 'Add user', newUserAccount: 'Account details', newUserLanguageHint: 'Interface and email language for this account.', newUserInvite: 'They choose it', newUserInviteText: 'They get an email with a link to choose their own password, valid for 72 hours. Nobody else knows it.', newUserSet: 'I set it', newUserSetText: 'You type the password here and send it to them yourself; they can change it later.', newUserCreateInvite: 'Create account and send invitation', newUserDone: 'Account created', newUserDoneInvite: 'An invitation to choose a password was sent to', newUserDonePassword: 'The account is ready to sign in with the password you set:', newUserBackToList: 'Back to users', newUserAnother: 'Add another', back: 'Back', show: 'Show', hide: 'Hide', impersonate: 'Sign in as this user', impersonateText: 'Opens the app as this user in a new window for 8 hours; it shows in their devices as “Administration”.', newUserName: 'Name', newUserEmail: 'Email', newUserPassword: 'Password', newUserPasswordHint: 'At least 10 characters.', newUserGenerate: 'New password', newUserRole: 'Role', roleUser: 'User', newUserLanguage: 'Language', newUserNotify: 'Email them that the account was created (without the password)', newUserCreate: 'Create account', newUserTaken: 'This email is already registered.', newUserBadEmail: 'This email is not valid.', copy: 'Copy', copied: 'Copied',
   contactTitle: 'Contact details', contactHint: 'Shown to users in the app’s support screen.', contactEmail: 'Contact email', contactWhatsapp: 'WhatsApp number', contactWhatsappHint: 'Digits only with the country code, no + (e.g. 963934618750)',
   lhTitle: 'Default report letterhead', lhHint: 'Shown on the reports of every user who has not changed it; each user can edit their own letterhead in their account.', lhCustom: 'Custom', lhBuiltIn: 'University of Aleppo (built in)', lhChangeLogo: 'Change logo', lhNoLogo: 'No logo', lhName: 'Institution name', lhName2: 'Second line (e.g. name in Arabic)', lhUnit: 'Faculty / department', lhReset: 'Back to the University of Aleppo letterhead',
@@ -70,6 +71,7 @@ const en: Strings = {
   usersCount: 'Users', verified: 'Verified accounts', reportsCount: 'Reports', reports30: 'Reports, last 30 days',
   devices: 'Signed-in devices', openMessages: 'Open messages',
   checkTime: 'Checking time', avgCheck: 'Average checking time', perPageTime: 'per page', fastest: 'Fastest', slowest: 'Slowest', serverTime: 'Levels 3 and 4 time', byDevice: 'By device', secs: '{n} s', minSecs: '{m} min {s} s', devAndroid: 'Android', devIos: 'iPhone', devWeb: 'Browser',
+  checkFiles: 'Check a file', checkUnavailable: 'Checking could not be opened now. Please try again later.',
   pages: 'Pages', words: 'Words', errors: 'Errors', avgScore: 'Average quality score', passRate: 'Pass rate',
   byMonth: 'By month', byLevel: 'Errors by level', bySeverity: 'Errors by severity',
   month: 'Month', level: 'Level',
@@ -97,7 +99,7 @@ const en: Strings = {
 
 const tr: Strings = {
   title: 'Yönetim paneli',
-  nav: { overview: 'Ana sayfa', users: 'Hesaplar', reports: 'Raporlar', messages: 'Mesajlar', settings: 'Ayarlar' },
+  nav: { overview: 'Ana sayfa', check: 'Denetim', users: 'Hesaplar', reports: 'Raporlar', messages: 'Mesajlar', settings: 'Ayarlar' },
   newUser: 'Kullanıcı ekle', newUserAccount: 'Hesap bilgileri', newUserLanguageHint: 'Bu hesabın arayüz ve e-posta dili.', newUserInvite: 'Kendisi belirlesin', newUserInviteText: 'Şifresini kendisinin belirlemesi için 72 saat geçerli bir bağlantı içeren e-posta alır. Başka kimse bilmez.', newUserSet: 'Ben belirleyeyim', newUserSetText: 'Şifreyi buraya yazar ve kişiye kendiniz iletirsiniz; daha sonra değiştirebilir.', newUserCreateInvite: 'Hesabı oluştur ve davet gönder', newUserDone: 'Hesap oluşturuldu', newUserDoneInvite: 'Şifre belirleme daveti gönderildi:', newUserDonePassword: 'Hesap, belirlediğiniz şifreyle girişe hazır:', newUserBackToList: 'Hesaplara dön', newUserAnother: 'Başka hesap ekle', back: 'Geri', show: 'Göster', hide: 'Gizle', impersonate: 'Bu kullanıcı olarak gir', impersonateText: 'Uygulamayı bu kullanıcının hesabıyla yeni bir pencerede 8 saatliğine açar; cihazlarında “Administration” olarak görünür.', newUserName: 'Ad', newUserEmail: 'E-posta', newUserPassword: 'Şifre', newUserPasswordHint: 'En az 10 karakter.', newUserGenerate: 'Yeni şifre', newUserRole: 'Yetki', roleUser: 'Kullanıcı', newUserLanguage: 'Dil', newUserNotify: 'Hesabın oluşturulduğunu e-postayla bildir (şifre olmadan)', newUserCreate: 'Hesap oluştur', newUserTaken: 'Bu e-posta zaten kayıtlı.', newUserBadEmail: 'E-posta geçerli değil.', copy: 'Kopyala', copied: 'Kopyalandı',
   contactTitle: 'İletişim bilgileri', contactHint: 'Uygulamanın destek ekranında kullanıcılara gösterilir.', contactEmail: 'İletişim e-postası', contactWhatsapp: 'WhatsApp numarası', contactWhatsappHint: 'Ülke koduyla yalnızca rakamlar, + olmadan (ör. 963934618750)',
   lhTitle: 'Varsayılan rapor antetli başlığı', lhHint: 'Değiştirmemiş tüm kullanıcıların raporlarında görünür; her kullanıcı kendi başlığını hesabından düzenleyebilir.', lhCustom: 'Özel', lhBuiltIn: 'Halep Üniversitesi (yerleşik)', lhChangeLogo: 'Logoyu değiştir', lhNoLogo: 'Logo yok', lhName: 'Kurum adı', lhName2: 'İkinci satır (ör. Arapça ad)', lhUnit: 'Fakülte / bölüm', lhReset: 'Halep Üniversitesi başlığına dön',
@@ -116,6 +118,7 @@ const tr: Strings = {
   usersCount: 'Kullanıcılar', verified: 'Doğrulanmış hesaplar', reportsCount: 'Raporlar', reports30: 'Son 30 günün raporları',
   devices: 'Oturum açık cihazlar', openMessages: 'Açık mesajlar',
   checkTime: 'Denetim süresi', avgCheck: 'Ortalama denetim süresi', perPageTime: 'sayfa başına', fastest: 'En hızlı', slowest: 'En yavaş', serverTime: 'Düzey 3 ve 4 süresi', byDevice: 'Cihaza göre', secs: '{n} sn', minSecs: '{m} dk {s} sn', devAndroid: 'Android', devIos: 'iPhone', devWeb: 'Tarayıcı',
+  checkFiles: 'Dosya denetle', checkUnavailable: 'Denetim şu anda açılamadı. Lütfen daha sonra tekrar deneyin.',
   pages: 'Sayfa', words: 'Kelime', errors: 'Hata', avgScore: 'Ortalama kalite puanı', passRate: 'Başarı oranı',
   byMonth: 'Aylara göre', byLevel: 'Seviyeye göre hatalar', bySeverity: 'Önem derecesine göre hatalar',
   month: 'Ay', level: 'Seviye',
