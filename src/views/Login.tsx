@@ -1,11 +1,14 @@
 import { useState, type FormEvent } from 'react';
-import { Alert, Box, Button, Card, CardContent, Container, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Card, CardContent, Container, IconButton, InputAdornment, Stack, TextField, Typography } from '@mui/material';
+import ShowIcon from '@mui/icons-material/VisibilityRounded';
+import HideIcon from '@mui/icons-material/VisibilityOffRounded';
 import LockIcon from '@mui/icons-material/AdminPanelSettingsRounded';
 import { api, ApiError } from '../api';
 import { useI18n } from '../i18n';
 import { LangSwitch } from './common';
 
 export default function Login() {
+  const [show, setShow] = useState(false);
   const { s } = useI18n();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,8 +37,9 @@ export default function Login() {
           <Stack spacing={2}>
             <TextField label={s.email} type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)}
               slotProps={{ htmlInput: { dir: 'ltr', 'data-testid': 'email' } }} />
-            <TextField label={s.password} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)}
-              slotProps={{ htmlInput: { dir: 'ltr', 'data-testid': 'password' } }} />
+            <TextField label={s.password} type={show ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)}
+              slotProps={{ htmlInput: { dir: 'ltr', 'data-testid': 'password' }, input: { endAdornment: (
+                <InputAdornment position="end"><IconButton edge="end" onClick={() => setShow((x) => !x)} aria-label={show ? s.hide : s.show}>{show ? <HideIcon /> : <ShowIcon />}</IconButton></InputAdornment>) } }} />
             {err && <Alert severity="error" data-testid="login-error">{err}</Alert>}
             <Button type="submit" variant="contained" size="large" disabled={busy} data-testid="sign-in">{s.signIn}</Button>
           </Stack>
