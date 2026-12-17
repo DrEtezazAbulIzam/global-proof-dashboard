@@ -2,7 +2,7 @@ name: build
 on: [push, pull_request, workflow_dispatch]
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}   # RUNNER=self-hosted: our own server's runner (free, no monthly minutes)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
