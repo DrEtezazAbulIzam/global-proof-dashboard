@@ -17,10 +17,11 @@ export default function Overview({ go }: { go: (v: 'users' | 'reports' | 'messag
   useEffect(() => { api.stats().then(setSt).catch(() => {}); api.usage().then(setU).catch(() => {}); }, []);
 
   const v = (n: number | undefined) => (n === undefined ? '—' : num(n));
-  // always the four levels and the last six months, so the charts are readable even before any report
+  // always the three kinds of checking and the last six months, so the charts are readable even before any report
   // every file checked on the platform (with or without a report); before checks were recorded, the reports
   const t = u?.checks?.count ? u.checks : u ? { count: u.reports, pages: u.pages, words: u.words, errors: u.errors, by_level: u.by_level, by_severity: u.by_severity } : undefined;
-  const levels = ['1', '2', '3', '4'].map((lv) => [lv, (t?.by_level ?? {})[lv] ?? 0] as const);
+  // three kinds of checking: structure notes (4) are counted with style (3)
+  const levels = ['1', '2', '3'].map((lv) => [lv, ((t?.by_level ?? {})[lv] ?? 0) + (lv === '3' ? (t?.by_level ?? {})['4'] ?? 0 : 0)] as const);
   const sevs = ['critical', 'major', 'minor', 'neutral'].map((k) => [k, t?.by_severity[k] ?? 0] as const);
   const maxLevel = Math.max(1, ...levels.map(([, n]) => n));
   const maxSev = Math.max(1, ...sevs.map(([, n]) => n));
@@ -108,8 +109,8 @@ export default function Overview({ go }: { go: (v: 'users' | 'reports' | 'messag
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
         <Card sx={{ flex: 1 }}><CardContent>
           <Typography variant="h6" sx={{ mb: 2 }}>{s.byLevel}</Typography>
-          <Box sx={{ mb: 2 }}><Donut legend={false} center={{ value: v(t?.errors) }} rows={levels.map(([lv, n]) => ({ label: `${s.level} ${lv}`, n, color: LEVEL_COLORS[+lv - 1] }))} /></Box>
-          {levels.map(([lv, n]) => <Bar key={lv} label={`${s.level} ${lv}`} value={n} max={maxLevel} color={LEVEL_COLORS[+lv - 1]} />)}
+          <Box sx={{ mb: 2 }}><Donut legend={false} center={{ value: v(t?.errors) }} rows={levels.map(([lv, n]) => ({ label: s.kinds[+lv - 1], n, color: LEVEL_COLORS[+lv - 1] }))} /></Box>
+          {levels.map(([lv, n]) => <Bar key={lv} label={s.kinds[+lv - 1]} value={n} max={maxLevel} color={LEVEL_COLORS[+lv - 1]} />)}
         </CardContent></Card>
         <Card sx={{ flex: 1 }}><CardContent>
           <Typography variant="h6" sx={{ mb: 2 }}>{s.bySeverity}</Typography>
