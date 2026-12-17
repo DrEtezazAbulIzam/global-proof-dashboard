@@ -28,7 +28,7 @@ export default function Reports() {
           <Card key={r.reference} sx={{ opacity: r.revoked ? 0.7 : 1 }} data-testid={`report-${r.reference}`}>
             <CardContent sx={{ py: '14px !important' }}>
               <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 0.5 }} useFlexGap>
-                <Typography sx={{ fontWeight: 800, flex: 1, minWidth: 180, wordBreak: 'break-all' }} dir="ltr" style={{ textAlign: 'start' }}>{r.file_name}</Typography>
+                <Typography sx={{ fontWeight: 800, flex: 1, minWidth: 180, wordBreak: 'normal', overflowWrap: 'break-word' }} dir="ltr" style={{ textAlign: 'start' }}>{r.file_name}</Typography>
                 {r.revoked
                   ? <Chip size="small" color="error" label={s.withdrawn} />
                   : <Chip size="small" color={r.passed ? 'success' : 'warning'} label={`${s.score} ${r.score} · ${r.passed ? s.passed : s.failed}`} />}
