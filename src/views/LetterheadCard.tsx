@@ -41,7 +41,17 @@ export default function LetterheadCard() {
         <Typography variant="h6">{s.lhTitle}</Typography>
         <Chip size="small" label={custom ? s.lhCustom : s.lhBuiltIn} color={custom ? 'secondary' : 'default'} />
       </Stack>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{s.lhHint}</Typography>
+      {/* the letterhead as it appears at the top of the academic report, changing with every field */}
+      <Box data-testid="lh-preview" dir="ltr" sx={{ border: 1, borderColor: 'divider', borderRadius: 2, bgcolor: '#fff', color: '#000', p: 2, mb: 2,
+        display: 'grid', gridTemplateColumns: '64px 1fr 110px', alignItems: 'center', gap: 1.5, fontFamily: 'Tajawal, Arial, sans-serif' }}>
+        {src ? <Box component="img" src={src} alt="" sx={{ width: 60, height: 60, objectFit: 'contain' }} /> : <Box />}
+        <Box sx={{ textAlign: 'center', borderBottom: '1.5px solid #311B42', pb: 1 }}>
+          {lh.name && <Box sx={{ fontSize: 17, fontWeight: 700, color: '#311B42' }}>{lh.name}</Box>}
+          {lh.name2 && <Box dir="auto" sx={{ fontSize: 15, fontWeight: 700, color: '#311B42' }}>{lh.name2}</Box>}
+          {lh.unit && <Box sx={{ fontSize: 11, color: '#555' }}>Faculty / Department: {lh.unit}</Box>}
+        </Box>
+        <Box sx={{ fontSize: 10, color: '#555', lineHeight: 1.5 }}>Report No.:<br /><b style={{ color: '#000' }}>GP-0000-0000</b><br />Date:<br /><b style={{ color: '#000' }}>{new Date().toLocaleDateString('en-GB')}</b></Box>
+      </Box>
       <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'center', mb: 2, flexWrap: 'wrap' }}>
         <Box sx={{ width: 72, height: 72, borderRadius: 2, border: 1, borderColor: 'divider', bgcolor: '#fff', display: 'grid', placeItems: 'center', p: 0.5 }}>
           {src ? <Box component="img" src={src} alt="" sx={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
