@@ -1,6 +1,9 @@
 import Serial from './Serial';
+import { DataTable, ViewToggle, useView, type Column } from './DataTable';
 import { useCallback, useState } from 'react';
 import { Avatar, Box, Button, Card, CardContent, Chip, Stack, Typography } from '@mui/material';
+
+const STRIPE = { active: '#703E98', pending: '#D9730D', stopped: '#E5484D' };
 import { api, type AdminUser, type User } from '../api';
 import { useI18n } from '../i18n';
 import { Empty, Search } from './common';
@@ -29,6 +32,51 @@ export default function Users({ me, onAdd }: { me: User; onAdd: () => void }) {
     finally { setBusy(null); }
   };
 
+  const [view, setView] = useView('admin-lists');
+  const status = (u: AdminUser) => (u.deleted_at ? 'stopped' : !u.approved && !u.disabled ? 'pending' : u.disabled ? 'stopped' : 'active') as keyof typeof STRIPE;
+  const statusLabel = (u: AdminUser) => (u.deleted_at ? s.deletedBy : !u.approved && !u.disabled ? s.pending : !u.approved ? s.rejected : u.disabled ? s.disabled : s.active);
+  const actions = (u: AdminUser, compact: boolean) => u.id === me.id ? null : (
+    <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: compact ? 'nowrap' : 'wrap' }}>
+      {!u.approved && !u.deleted_at && (
+        <Button size="small" variant="contained" color="secondary" disabled={busy === u.id} onClick={() => update(u, { approved: true })} data-testid="approve">{s.approve}</Button>
+      )}
+      {!u.approved && !u.disabled && !u.deleted_at && (
+        <Button size="small" variant="outlined" color="error" disabled={busy === u.id} onClick={() => update(u, { reject: true })} data-testid="reject">{s.reject}</Button>
+      )}
+      {u.deleted_at && (
+        <Button size="small" variant="contained" disabled={busy === u.id} onClick={() => update(u, { restore: true })} data-testid="restore-account">{s.restoreAccount}</Button>
+      )}
+      {u.approved && <Button size="small" variant="outlined" color={u.disabled ? 'primary' : 'error'} disabled={busy === u.id}
+        onClick={() => update(u, { disabled: !u.disabled })} data-testid="toggle-disabled">
+        {u.disabled ? s.enable : s.disable}
+      </Button>}
+      {!u.deleted_at && (
+        <Button size="small" variant="outlined" startIcon={<LoginAsIcon />} title={s.impersonateText} data-testid="impersonate"
+          onClick={async () => {
+            const w = window.open('about:blank', '_blank');   // opened now, so the browser does not block it
+            try {
+              const t = await api.impersonate(u.id);
+              const payload = btoa(unescape(encodeURIComponent(JSON.stringify(t))));
+              if (w) w.location.href = `${APP_URL}#/impersonate?s=${encodeURIComponent(payload)}`;
+            } catch { w?.close(); }
+          }}>{s.impersonate}</Button>
+      )}
+      <Button size="small" disabled={busy === u.id} onClick={() => update(u, { role: u.role === 'admin' ? 'user' : 'admin' })} data-testid="toggle-admin">
+        {u.role === 'admin' ? s.removeAdmin : s.makeAdmin}
+      </Button>
+    </Stack>
+  );
+  const cols: Column<AdminUser>[] = [
+    { key: 'name', label: s.colName, sort: (u) => (u.name || '').toLowerCase(), render: (u) => <Box sx={{ fontWeight: 800 }}>{u.name || '—'}{u.role === 'admin' && <Chip size="small" color="secondary" label={s.admin} sx={{ marginInlineStart: 1 }} />}</Box> },
+    { key: 'email', label: s.colEmail, sort: (u) => u.email, render: (u) => <bdi>{u.email}</bdi> },
+    { key: 'reports', label: s.reportsCount, sort: (u) => u.reports, render: (u) => <Box component="span" sx={{ color: '#703E98', fontWeight: 800 }}>{num(u.reports)}</Box> },
+    { key: 'devices', label: s.devices, sort: (u) => u.devices, render: (u) => <Box component="span" sx={{ color: '#0E8A7E', fontWeight: 800 }}>{num(u.devices)}</Box> },
+    { key: 'joined', label: s.joined, sort: (u) => u.created_at, nowrap: true, render: (u) => date(u.created_at) },
+    { key: 'status', label: s.colStatus, sort: (u) => status(u), nowrap: true,
+      render: (u) => <Chip size="small" sx={{ fontWeight: 700, color: '#fff', bgcolor: STRIPE[status(u)] }} label={statusLabel(u)} /> },
+    { key: 'actions', label: s.colActions, nowrap: true, render: (u) => actions(u, true) },
+  ];
+
   return (
     <>
       <Stack direction="row" sx={{ mb: 2, alignItems: 'center', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
@@ -36,10 +84,12 @@ export default function Users({ me, onAdd }: { me: User; onAdd: () => void }) {
         <Button variant="contained" startIcon={<AddIcon />} onClick={onAdd} data-testid="add-user">{s.newUser}</Button>
       </Stack>
       <Search placeholder={s.search} onSearch={search} />
+      <Box sx={{ mb: 2 }}><ViewToggle value={view} onChange={setView} labels={{ cards: s.viewCards, table: s.viewTable }} /></Box>
       {rows?.length === 0 && <Empty />}
-      <Stack spacing={1.2} data-testid="users">
+      {view === 'table' && !!rows?.length && <DataTable testid="users-table" rows={rows} columns={cols} rowKey={(u) => String(u.id)} stripe={(u) => STRIPE[status(u)]} />}
+      {view === 'cards' && <Stack spacing={1.2} data-testid="users">
         {rows?.map((u, i) => (
-          <Card key={u.id} sx={{ opacity: u.disabled ? 0.75 : 1 }} data-testid={`user-${u.email}`}>
+          <Card key={u.id} sx={{ opacity: u.disabled ? 0.75 : 1, borderInlineStart: `5px solid ${STRIPE[status(u)]}` }} data-testid={`user-${u.email}`}>
             <CardContent sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', py: '14px !important' }}>
               <Serial n={i + 1} />
               <Avatar sx={{ bgcolor: 'primary.main', fontWeight: 800 }}>{(u.name || u.email)[0].toUpperCase()}</Avatar>
@@ -61,41 +111,11 @@ export default function Users({ me, onAdd }: { me: User; onAdd: () => void }) {
                   ))}
                 </Stack>
               </Box>
-              {u.id !== me.id && (
-                <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
-                  {!u.approved && !u.deleted_at && (
-                    <Button size="small" variant="contained" color="secondary" disabled={busy === u.id} onClick={() => update(u, { approved: true })} data-testid="approve">{s.approve}</Button>
-                  )}
-                  {!u.approved && !u.disabled && !u.deleted_at && (
-                    <Button size="small" variant="outlined" color="error" disabled={busy === u.id} onClick={() => update(u, { reject: true })} data-testid="reject">{s.reject}</Button>
-                  )}
-                  {u.deleted_at && (
-                    <Button size="small" variant="contained" disabled={busy === u.id} onClick={() => update(u, { restore: true })} data-testid="restore-account">{s.restoreAccount}</Button>
-                  )}
-                  {u.approved && <Button size="small" variant="outlined" color={u.disabled ? 'primary' : 'error'} disabled={busy === u.id}
-                    onClick={() => update(u, { disabled: !u.disabled })} data-testid="toggle-disabled">
-                    {u.disabled ? s.enable : s.disable}
-                  </Button>}
-                  {!u.deleted_at && (
-                    <Button size="small" variant="outlined" startIcon={<LoginAsIcon />} title={s.impersonateText} data-testid="impersonate"
-                      onClick={async () => {
-                        const w = window.open('about:blank', '_blank');   // opened now, so the browser does not block it
-                        try {
-                          const t = await api.impersonate(u.id);
-                          const payload = btoa(unescape(encodeURIComponent(JSON.stringify(t))));
-                          if (w) w.location.href = `${APP_URL}#/impersonate?s=${encodeURIComponent(payload)}`;
-                        } catch { w?.close(); }
-                      }}>{s.impersonate}</Button>
-                  )}
-                  <Button size="small" disabled={busy === u.id} onClick={() => update(u, { role: u.role === 'admin' ? 'user' : 'admin' })} data-testid="toggle-admin">
-                    {u.role === 'admin' ? s.removeAdmin : s.makeAdmin}
-                  </Button>
-                </Stack>
-              )}
+              {actions(u, false)}
             </CardContent>
           </Card>
         ))}
-      </Stack>
+      </Stack>}
     </>
   );
 }

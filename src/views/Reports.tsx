@@ -1,8 +1,13 @@
 import Serial from './Serial';
+import { DataTable, ViewToggle, useView, type Column } from './DataTable';
 import { dur } from './common';
 import { useCallback, useState } from 'react';
-import { Box, Button, Card, CardContent, Chip, Dialog, DialogActions, DialogContent, Stack, Typography } from '@mui/material';
+import { Box, Button, Card, CardContent, Chip, Dialog, DialogActions, DialogContent, IconButton, Stack, Tooltip, Typography } from '@mui/material';
 import OpenIcon from '@mui/icons-material/OpenInNewRounded';
+import WithdrawIcon from '@mui/icons-material/BlockRounded';
+import RestoreIcon from '@mui/icons-material/RestoreRounded';
+
+const STRIPE = { done: '#703E98', passed: '#9AB000', revoked: '#E5484D' };
 import { api, type AdminReport } from '../api';
 import { useI18n } from '../i18n';
 import { Empty, Search } from './common';
@@ -19,14 +24,36 @@ export default function Reports() {
     setRows((xs) => xs?.map((x) => (x.reference === r.reference ? { ...x, revoked: u.revoked } : x)) ?? null);
   };
 
+  const [view, setView] = useView('admin-lists');
+  const stripe = (r: AdminReport) => (r.revoked ? STRIPE.revoked : r.passed ? STRIPE.passed : STRIPE.done);
+  const cols: Column<AdminReport>[] = [
+    { key: 'file', label: s.colFile, sort: (r) => r.file_name.toLowerCase(), render: (r) => <Box dir="ltr" sx={{ fontWeight: 700, textAlign: 'start', wordBreak: 'break-word', minWidth: 140 }}>{r.file_name}</Box> },
+    { key: 'ref', label: s.reference, sort: (r) => r.reference, nowrap: true, render: (r) => <Box dir="ltr" sx={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 12.5 }}>{r.reference}</Box> },
+    { key: 'date', label: s.colDate, sort: (r) => r.report_date, nowrap: true, render: (r) => <bdi>{r.report_date}</bdi> },
+    { key: 'reviewer', label: s.reviewer, sort: (r) => r.reviewer_name ?? '', render: (r) => r.reviewer_name },
+    { key: 'owner', label: s.owner, sort: (r) => r.user_email ?? '', render: (r) => <bdi>{r.user_email}</bdi> },
+    { key: 'score', label: s.score, sort: (r) => r.score, render: (r) => <Box component="span" sx={{ fontWeight: 800, color: '#703E98' }}>{r.score}</Box> },
+    { key: 'status', label: s.colStatus, sort: (r) => (r.revoked ? 0 : r.passed ? 2 : 1), nowrap: true,
+      render: (r) => <Chip size="small" sx={{ fontWeight: 700, color: '#fff', bgcolor: stripe(r) }} label={r.revoked ? s.withdrawn : r.passed ? s.passed : s.failed} /> },
+    { key: 'actions', label: s.colActions, nowrap: true, render: (r) => (
+      <Box sx={{ display: 'flex', gap: 0.25 }}>
+        <Tooltip title={s.verify}><IconButton size="small" href={r.verify_url} target="_blank" rel="noopener"><OpenIcon /></IconButton></Tooltip>
+        {r.revoked
+          ? <Tooltip title={s.restore}><IconButton size="small" color="primary" onClick={() => set(r, false)}><RestoreIcon /></IconButton></Tooltip>
+          : <Tooltip title={s.withdraw}><IconButton size="small" color="error" onClick={() => setConfirm(r)}><WithdrawIcon /></IconButton></Tooltip>}
+      </Box>) },
+  ];
+
   return (
     <>
       <Typography variant="h5" sx={{ mb: 2 }}>{s.reports}{rows ? ` (${num(rows.length)})` : ''}</Typography>
       <Search placeholder={s.searchReports} onSearch={search} />
+      <Box sx={{ mb: 2 }}><ViewToggle value={view} onChange={setView} labels={{ cards: s.viewCards, table: s.viewTable }} /></Box>
       {rows?.length === 0 && <Empty />}
-      <Stack spacing={1.2} data-testid="reports">
+      {view === 'table' && !!rows?.length && <DataTable testid="reports-table" rows={rows} columns={cols} rowKey={(r) => r.reference} stripe={stripe} />}
+      {view === 'cards' && <Stack spacing={1.2} data-testid="reports">
         {rows?.map((r, i) => (
-          <Card key={r.reference} sx={{ opacity: r.revoked ? 0.7 : 1 }} data-testid={`report-${r.reference}`}>
+          <Card key={r.reference} sx={{ opacity: r.revoked ? 0.7 : 1, borderInlineStart: `5px solid ${stripe(r)}` }} data-testid={`report-${r.reference}`}>
             <CardContent sx={{ py: '14px !important' }}>
               <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 0.5 }} useFlexGap>
                 <Serial n={i + 1} />
@@ -53,7 +80,7 @@ export default function Reports() {
             </CardContent>
           </Card>
         ))}
-      </Stack>
+      </Stack>}
       <Dialog open={!!confirm} onClose={() => setConfirm(null)} maxWidth="xs">
         <DialogContent><Typography>{s.withdrawConfirm}</Typography></DialogContent>
         <DialogActions>
