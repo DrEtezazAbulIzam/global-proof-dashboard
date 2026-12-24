@@ -1,3 +1,4 @@
+import Serial from './Serial';
 import { useCallback, useState } from 'react';
 import { Avatar, Box, Button, Card, CardContent, Chip, Stack, Typography } from '@mui/material';
 import { api, type AdminUser, type User } from '../api';
@@ -37,9 +38,10 @@ export default function Users({ me, onAdd }: { me: User; onAdd: () => void }) {
       <Search placeholder={s.search} onSearch={search} />
       {rows?.length === 0 && <Empty />}
       <Stack spacing={1.2} data-testid="users">
-        {rows?.map((u) => (
+        {rows?.map((u, i) => (
           <Card key={u.id} sx={{ opacity: u.disabled ? 0.75 : 1 }} data-testid={`user-${u.email}`}>
             <CardContent sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', py: '14px !important' }}>
+              <Serial n={i + 1} />
               <Avatar sx={{ bgcolor: 'primary.main', fontWeight: 800 }}>{(u.name || u.email)[0].toUpperCase()}</Avatar>
               <Box sx={{ flex: 1, minWidth: 200 }}>
                 <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>

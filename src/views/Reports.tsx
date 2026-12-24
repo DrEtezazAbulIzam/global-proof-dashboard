@@ -1,3 +1,4 @@
+import Serial from './Serial';
 import { dur } from './common';
 import { useCallback, useState } from 'react';
 import { Box, Button, Card, CardContent, Chip, Dialog, DialogActions, DialogContent, Stack, Typography } from '@mui/material';
@@ -24,10 +25,11 @@ export default function Reports() {
       <Search placeholder={s.searchReports} onSearch={search} />
       {rows?.length === 0 && <Empty />}
       <Stack spacing={1.2} data-testid="reports">
-        {rows?.map((r) => (
+        {rows?.map((r, i) => (
           <Card key={r.reference} sx={{ opacity: r.revoked ? 0.7 : 1 }} data-testid={`report-${r.reference}`}>
             <CardContent sx={{ py: '14px !important' }}>
               <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 0.5 }} useFlexGap>
+                <Serial n={i + 1} />
                 <Typography sx={{ fontWeight: 800, flex: 1, minWidth: 180, wordBreak: 'normal', overflowWrap: 'break-word' }} dir="ltr" style={{ textAlign: 'start' }}>{r.file_name}</Typography>
                 {r.revoked
                   ? <Chip size="small" color="error" label={s.withdrawn} />
