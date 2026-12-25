@@ -23,10 +23,10 @@ export const INK = { primary: BRAND.ink, secondary: '#4A4157', muted: '#5E5368' 
 
 /** Font sizes for text set by hand (sx fontSize), larger on phones: body, text, small, tiny (the same as the app). */
 export const FS = {
-  body: { xs: 17, sm: 16 },
-  text: { xs: 16, sm: 15 },
-  small: { xs: 15, sm: 14 },
-  tiny: { xs: 14, sm: 13 },
+  body: { xs: 19, sm: 16 },
+  text: { xs: 18, sm: 15 },
+  small: { xs: 17, sm: 14 },
+  tiny: { xs: 16, sm: 13 },
 } as const;
 
 /** Phones (below the sm breakpoint). */
@@ -85,7 +85,8 @@ export function AppTheme({ children }: { children: ReactNode }) {
           styleOverrides: {
             // the strip under the phone's bottom bar (Android gesture area) takes the colour of <html>:
             // the same colour as the bottom navigation bar, so the bar reaches the screen edge
-            html: { WebkitTextSizeAdjust: '100%', scrollBehavior: 'smooth', WebkitTapHighlightColor: 'transparent', backgroundColor: dark ? '#26152F' : '#FFFFFF' },
+            // phones: every size in rem a fifth larger than on a computer (as in the app)
+            html: { WebkitTextSizeAdjust: '100%', scrollBehavior: 'smooth', WebkitTapHighlightColor: 'transparent', backgroundColor: dark ? '#26152F' : '#FFFFFF', [PHONE]: { fontSize: '118.75%' } },
             '@keyframes tqIn': { from: { opacity: 0, transform: 'translateY(10px)' }, to: { opacity: 1, transform: 'none' } },
             '.tq-page': { animation: 'tqIn .45s cubic-bezier(.2,.8,.2,1) both' },
             '@media (prefers-reduced-motion: reduce)': {
