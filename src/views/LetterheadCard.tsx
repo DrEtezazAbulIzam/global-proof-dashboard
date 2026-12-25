@@ -50,7 +50,10 @@ export default function LetterheadCard() {
           {lh.name2 && <Box dir="auto" sx={{ fontSize: 15, fontWeight: 700, color: '#311B42' }}>{lh.name2}</Box>}
           {lh.unit && <Box sx={{ fontSize: 11, color: '#555' }}>Faculty / Department: {lh.unit}</Box>}
         </Box>
-        <Box sx={{ fontSize: 10, color: '#555', lineHeight: 1.5 }}>Report No.:<br /><b style={{ color: '#000' }}>GP-0000-0000</b><br />Date:<br /><b style={{ color: '#000' }}>{new Date().toLocaleDateString('en-GB')}</b></Box>
+        <Box sx={{ fontSize: 10, color: '#555', lineHeight: 1.5, whiteSpace: 'nowrap' }}>
+          <div>Report No.: <b style={{ color: '#000' }}>GP-01-26</b></div>
+          <div>Date: <b style={{ color: '#000' }}>{new Date().toLocaleDateString('en-GB')}</b></div>
+        </Box>
       </Box>
       <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'center', mb: 2, flexWrap: 'wrap' }}>
         <Box sx={{ width: 72, height: 72, borderRadius: 2, border: 1, borderColor: 'divider', bgcolor: '#fff', display: 'grid', placeItems: 'center', p: 0.5 }}>
