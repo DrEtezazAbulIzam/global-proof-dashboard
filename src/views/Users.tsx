@@ -1,7 +1,7 @@
 import Serial from './Serial';
 import { DataTable, ViewToggle, useView, type Column } from './DataTable';
 import { useCallback, useState } from 'react';
-import { Avatar, Box, Button, Card, CardContent, Chip, Stack, Typography } from '@mui/material';
+import { Alert, Avatar, Box, Button, Card, CardContent, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography } from '@mui/material';
 
 const STRIPE = { active: '#703E98', pending: '#D9730D', stopped: '#E5484D' };
 import { api, type AdminUser, type User } from '../api';
@@ -20,6 +20,25 @@ export default function Users({ me, onAdd }: { me: User; onAdd: () => void }) {
   const [rows, setRows] = useState<AdminUser[] | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
   const search = useCallback((q: string) => { api.users(q).then(setRows).catch(() => setRows([])); }, []);
+
+  // the reviewer's code in report numbers (GP-EA-01-26)
+  const [codeFor, setCodeFor] = useState<AdminUser | null>(null);
+  const [code, setCode] = useState('');
+  const [codeErr, setCodeErr] = useState('');
+  const openCode = (u: AdminUser) => { setCodeFor(u); setCode(u.reviewer_code ?? ''); setCodeErr(''); };
+  const saveCode = async () => {
+    const u = codeFor!; const v = code.trim().toUpperCase();
+    if (!/^[A-Z0-9]{1,6}$/.test(v)) { setCodeErr(s.badCode); return; }
+    try {
+      await api.updateUser(u.id, { reviewer_code: v });
+      setRows((xs) => xs?.map((x) => (x.id === u.id ? { ...x, reviewer_code: v } : x)) ?? null);
+      setCodeFor(null);
+    } catch (e) { setCodeErr((e as { status?: number }).status === 409 ? s.codeTaken : s.badCode); }
+  };
+  const codeChip = (u: AdminUser) => (
+    <Chip size="small" variant="outlined" clickable onClick={() => openCode(u)} data-testid="reviewer-code"
+      label={<bdi dir="ltr">{u.reviewer_code ?? '—'}</bdi>} sx={{ fontWeight: 800, borderColor: '#703E98', color: '#703E98' }} />
+  );
 
   const update = async (u: AdminUser, body: { disabled?: boolean; role?: 'user' | 'admin'; restore?: boolean; approved?: boolean; reject?: boolean }) => {
     setBusy(u.id);
@@ -69,6 +88,7 @@ export default function Users({ me, onAdd }: { me: User; onAdd: () => void }) {
   const cols: Column<AdminUser>[] = [
     { key: 'name', label: s.colName, sort: (u) => (u.name || '').toLowerCase(), render: (u) => <Box sx={{ fontWeight: 800 }}>{u.name || '—'}{u.role === 'admin' && <Chip size="small" color="secondary" label={s.admin} sx={{ marginInlineStart: 1 }} />}</Box> },
     { key: 'email', label: s.colEmail, sort: (u) => u.email, render: (u) => <bdi>{u.email}</bdi> },
+    { key: 'code', label: s.reviewerCode, sort: (u) => u.reviewer_code ?? '', nowrap: true, render: (u) => codeChip(u) },
     { key: 'reports', label: s.reportsCount, sort: (u) => u.reports, render: (u) => <Box component="span" sx={{ color: '#703E98', fontWeight: 800 }}>{num(u.reports)}</Box> },
     { key: 'devices', label: s.devices, sort: (u) => u.devices, render: (u) => <Box component="span" sx={{ color: '#0E8A7E', fontWeight: 800 }}>{num(u.devices)}</Box> },
     { key: 'joined', label: s.joined, sort: (u) => u.created_at, nowrap: true, render: (u) => date(u.created_at) },
@@ -104,6 +124,9 @@ export default function Users({ me, onAdd }: { me: User; onAdd: () => void }) {
                   {!u.approved && u.disabled && <Chip size="small" color="error" label={s.rejected} data-testid="rejected-chip" />}
                 </Stack>
                 <Typography variant="body2" color="text.secondary" dir="ltr" sx={{ textAlign: 'start' }}>{u.email}</Typography>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mt: 0.5 }}>
+                  <Typography variant="caption" color="text.secondary">{s.reviewerCode}:</Typography>{codeChip(u)}
+                </Stack>
                 <Stack sx={{ rowGap: 0.25, mt: 0.5 }}>
                   {[[s.reportsCount, num(u.reports)], [s.devices, num(u.devices)], [s.joined, date(u.created_at)],
                     ...(u.avg_check_seconds != null ? [[s.avgCheck, dur(s, u.avg_check_seconds)]] : [])].map(([k, v]) => (
@@ -116,6 +139,19 @@ export default function Users({ me, onAdd }: { me: User; onAdd: () => void }) {
           </Card>
         ))}
       </Stack>}
+      <Dialog open={!!codeFor} onClose={() => setCodeFor(null)} maxWidth="xs" fullWidth data-testid="code-dialog">
+        <DialogTitle>{s.reviewerCode}</DialogTitle>
+        <DialogContent>
+          <TextField autoFocus fullWidth value={code} onChange={(e) => { setCode(e.target.value.toUpperCase()); setCodeErr(''); }} sx={{ mt: 1 }}
+            slotProps={{ htmlInput: { maxLength: 6, dir: 'ltr', 'data-testid': 'code-input' } }} label={codeFor?.name || codeFor?.email} />
+          <Typography variant="caption" color="text.secondary" dir="ltr" sx={{ display: 'block', mt: 1 }}>GP-{code.trim().toUpperCase() || 'EA'}-01-26</Typography>
+          {codeErr && <Alert severity="error" sx={{ mt: 1.5 }}>{codeErr}</Alert>}
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button color="inherit" onClick={() => setCodeFor(null)}>{s.close}</Button>
+          <Button variant="contained" onClick={saveCode} data-testid="save-code">{s.saveCode}</Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }

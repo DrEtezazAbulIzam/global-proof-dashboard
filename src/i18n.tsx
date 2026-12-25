@@ -42,6 +42,7 @@ const ar = {
   open: 'مفتوحة', answered: 'تمّ الرد', closed: 'مغلقة', all: 'الكل',
   reply: 'الرد بالبريد', markAnswered: 'تمّ الرد', close: 'إغلاق', reopen: 'إعادة فتح',
   note: 'ملاحظة داخلية', saveNote: 'حفظ الملاحظة', saved: 'تمّ الحفظ',
+  reviewerCode: 'رمز المدقق', saveCode: 'حفظ الرمز', codeTaken: 'هذا الرمز مستخدم لمدقق آخر', badCode: 'حروف إنكليزية وأرقام فقط، حتى 6',
   empty: 'لا توجد عناصر.', more: 'المزيد', cancel: 'إلغاء', confirm: 'تأكيد', refresh: 'تحديث',
   dark: 'الوضع الداكن', language: 'اللغة',
   err: {
@@ -95,6 +96,7 @@ const en: Strings = {
   open: 'Open', answered: 'Answered', closed: 'Closed', all: 'All',
   reply: 'Reply by email', markAnswered: 'Answered', close: 'Close', reopen: 'Reopen',
   note: 'Internal note', saveNote: 'Save note', saved: 'Saved',
+  reviewerCode: 'Reviewer code', saveCode: 'Save code', codeTaken: 'This code is used by another reviewer', badCode: 'Latin letters and digits only, up to 6',
   empty: 'Nothing here.', more: 'More', cancel: 'Cancel', confirm: 'Confirm', refresh: 'Refresh',
   dark: 'Dark mode', language: 'Language',
   err: {
@@ -147,6 +149,7 @@ const tr: Strings = {
   open: 'Açık', answered: 'Yanıtlandı', closed: 'Kapalı', all: 'Tümü',
   reply: 'E-postayla yanıtla', markAnswered: 'Yanıtlandı', close: 'Kapat', reopen: 'Yeniden aç',
   note: 'İç not', saveNote: 'Notu kaydet', saved: 'Kaydedildi',
+  reviewerCode: 'Denetçi kodu', saveCode: 'Kodu kaydet', codeTaken: 'Bu kod başka bir denetçide kullanılıyor', badCode: 'Yalnızca Latin harfleri ve rakamlar, en fazla 6',
   empty: 'Burada bir şey yok.', more: 'Daha fazla', cancel: 'İptal', confirm: 'Onayla', refresh: 'Yenile',
   dark: 'Koyu mod', language: 'Dil',
   err: {

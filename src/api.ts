@@ -23,7 +23,7 @@ export interface Usage {
   by_level: Record<string, number>; by_severity: Record<string, number>;
   months: { month: string; reports: number; pages: number; errors: number }[];
 }
-export interface AdminUser extends User { disabled: boolean; approved: boolean; email_verified: boolean; reports: number; devices: number; created_at: string; deleted_at: string | null; avg_check_seconds?: number | null }
+export interface AdminUser extends User { reviewer_code?: string; disabled: boolean; approved: boolean; email_verified: boolean; reports: number; devices: number; created_at: string; deleted_at: string | null; avg_check_seconds?: number | null }
 export interface AdminReport {
   reference: string; file_name: string; pages: number; words: number; dialect: string; reviewer_name: string;
   report_date: string; score: number; passed: boolean; created_at: string; revoked: boolean; verify_url: string;
@@ -126,7 +126,7 @@ export const api = {
     call<AdminUser>('/admin/users', json('POST', b)),
   appSession: () => call<{ access_token: string; refresh_token: string; user: User }>('/admin/app-session', { method: 'POST' }),
   impersonate: (id: number) => call<{ access_token: string; refresh_token: string; user: User }>(`/admin/users/${id}/impersonate`, { method: 'POST' }),
-  updateUser: (id: number, body: { disabled?: boolean; role?: 'user' | 'admin'; restore?: boolean; approved?: boolean; reject?: boolean }) => call<User>(`/admin/users/${id}`, json('PATCH', body)),
+  updateUser: (id: number, body: { disabled?: boolean; role?: 'user' | 'admin'; restore?: boolean; approved?: boolean; reject?: boolean; reviewer_code?: string }) => call<User>(`/admin/users/${id}`, json('PATCH', body)),
   reports: (q = '') => call<AdminReport[]>(`/admin/reports?q=${encodeURIComponent(q)}`),
   setRevoked: (reference: string, revoked: boolean) => call<AdminReport>(`/admin/reports/${encodeURIComponent(reference)}`, json('PATCH', { revoked })),
   scoring: () => call<Scoring>('/settings/scoring'),
