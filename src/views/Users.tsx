@@ -28,10 +28,11 @@ export default function Users({ me, onAdd }: { me: User; onAdd: () => void }) {
   const openCode = (u: AdminUser) => { setCodeFor(u); setCode(u.reviewer_code ?? ''); setCodeErr(''); };
   const saveCode = async () => {
     const u = codeFor!; const v = code.trim().toUpperCase();
-    if (!/^[A-Z0-9]{1,6}$/.test(v)) { setCodeErr(s.badCode); return; }
+    // empty: back to the platform's single sequence (GP-01-26)
+    if (v && !/^[A-Z][A-Z0-9]{0,5}$/.test(v)) { setCodeErr(s.badCode); return; }
     try {
       await api.updateUser(u.id, { reviewer_code: v });
-      setRows((xs) => xs?.map((x) => (x.id === u.id ? { ...x, reviewer_code: v } : x)) ?? null);
+      setRows((xs) => xs?.map((x) => (x.id === u.id ? { ...x, reviewer_code: v || undefined } : x)) ?? null);
       setCodeFor(null);
     } catch (e) { setCodeErr((e as { status?: number }).status === 409 ? s.codeTaken : s.badCode); }
   };
@@ -144,7 +145,7 @@ export default function Users({ me, onAdd }: { me: User; onAdd: () => void }) {
         <DialogContent>
           <TextField autoFocus fullWidth value={code} onChange={(e) => { setCode(e.target.value.toUpperCase()); setCodeErr(''); }} sx={{ mt: 1 }}
             slotProps={{ htmlInput: { maxLength: 6, dir: 'ltr', 'data-testid': 'code-input' } }} label={codeFor?.name || codeFor?.email} />
-          <Typography variant="caption" color="text.secondary" dir="ltr" sx={{ display: 'block', mt: 1 }}>GP-{code.trim().toUpperCase() || 'EA'}-01-26</Typography>
+          <Typography variant="caption" color="text.secondary" dir="ltr" sx={{ display: 'block', mt: 1 }}>{code.trim() ? `GP-${code.trim().toUpperCase()}-01-26` : 'GP-01-26'}</Typography>
           {codeErr && <Alert severity="error" sx={{ mt: 1.5 }}>{codeErr}</Alert>}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
