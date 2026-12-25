@@ -13,7 +13,7 @@ import DarkIcon from '@mui/icons-material/DarkModeRounded';
 import { api, currentUser, onUser, type User } from './api';
 import { useI18n } from './i18n';
 import { LangSwitch } from './views/common';
-import { useColorMode } from './theme';
+import { useColorMode, FS } from './theme';
 import Login from './views/Login';
 import Overview from './views/Overview';
 import Users from './views/Users';
@@ -73,7 +73,7 @@ export default function App() {
           <Box component="img" src="/icon-192.png" alt="" sx={{ width: 38, height: 38, borderRadius: '10px', flexShrink: 0 }} />
           <Box sx={{ flex: wide ? 'none' : 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '2px', minWidth: 0 }}>
             <Typography sx={{ fontWeight: 800, lineHeight: 1.25, fontSize: 17 }}>Global-Proof</Typography>
-            <Typography color="text.secondary" sx={{ lineHeight: 1.25, fontSize: 12.5 }}>{s.title}</Typography>
+            <Typography color="text.secondary" sx={{ lineHeight: 1.25, fontSize: FS.tiny }}>{s.title}</Typography>
           </Box>
           {wide && (
             <Tabs value={tab} onChange={(_, v) => go(v)} sx={{ flex: 1, mx: 2 }}>
@@ -101,7 +101,7 @@ export default function App() {
 
       {/* checking files: the app itself, full width */}
       {view === 'check' && <CheckFiles wide={wide} />}
-      {view !== 'check' && <Container maxWidth="lg" sx={{ py: 3 }} key={view} className="tq-page">
+      {view !== 'check' && <Container maxWidth="lg" sx={{ py: { xs: 2, md: 3 } }} key={view} className="tq-page">
         {view === 'overview' && <Overview go={go} />}
         {view === 'users' && <Users me={user} onAdd={() => go('users/new')} />}
         {view === 'users/new' && <NewUserPage onBack={() => go('users')} />}
@@ -131,8 +131,8 @@ export default function App() {
                   '& svg': { fontSize: 24 } }}>
                   {icon}
                 </Box>
-                <Typography component="span" sx={{ fontSize: 11.5, lineHeight: '16px', letterSpacing: 0, fontWeight: on ? 800 : 600,
-                  whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%', px: 0.25 }}>
+                <Typography component="span" sx={{ fontSize: 12.5, lineHeight: '17px', letterSpacing: 0, fontWeight: on ? 800 : 700,
+                  whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%', px: 0 }}>
                   {s.nav[v]}
                 </Typography>
               </ButtonBase>

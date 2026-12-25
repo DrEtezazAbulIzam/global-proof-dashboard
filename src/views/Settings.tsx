@@ -5,6 +5,9 @@ import { api, type ReportSettings, type Scoring } from '../api';
 import { useI18n } from '../i18n';
 import LetterheadCard from './LetterheadCard';
 import ContactCard from './ContactCard';
+import Serial from './Serial';
+
+const SEV_COL = ['#C62828', '#D9730D', '#703E98', '#0091FF'];
 
 const SEVS = ['critical', 'major', 'minor', 'neutral'] as const;
 const fill = (t: string, p: Record<string, string | number>) => t.replace(/\{(\w+)\}/g, (_, k) => String(p[k] ?? ''));
@@ -103,18 +106,28 @@ export default function Settings() {
         <Typography variant="h6" sx={{ mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}><HistoryIcon color="primary" />{s.history}</Typography>
         {hist.length === 0 && <Typography color="text.secondary">{s.empty}</Typography>}
         <Stack spacing={1} data-testid="history">
-          {hist.map((h) => (
-            <Box key={h.id} sx={{ p: 1.5, borderRadius: '12px', bgcolor: 'action.hover' }}>
-              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                <bdi>{new Date(h.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</bdi>
-                {' · '}{h.action === 'reset' ? s.histReset : s.histSet}{h.by ? ` · ${s.by} ${h.by}` : ''}
-              </Typography>
+          {hist.map((h, i) => (
+            <Box key={h.id} sx={{ p: 1.5, borderRadius: '12px', bgcolor: 'action.hover', border: '1px solid #DCCFE8' }}>
+              {/* each fact on its own line */}
+              <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 0.75 }}>
+                <Serial n={i + 1} />
+                <Box>
+                  <Typography variant="body2" sx={{ fontWeight: 800 }}>{h.action === 'reset' ? s.histReset : s.histSet}</Typography>
+                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                    <bdi>{new Date(h.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</bdi>
+                  </Typography>
+                  {h.by && <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{s.by} <bdi>{h.by}</bdi></Typography>}
+                </Box>
+              </Stack>
               {h.value && (
-                <Typography variant="body2">
-                  {SEVS.map((k) => `${s.severity[k]} ${h.value!.weights[k]}`).join(' · ')}
-                  {' — '}{fill(s.formula, { per: h.value.per })}{' — '}{s.passScore} {h.value.passScore}
-                  {h.value.allow_user !== undefined && ` — ${h.value.allow_user ? s.open_ : s.locked}`}
-                </Typography>
+                <Box>
+                  {SEVS.map((k, j) => (
+                    <Typography key={k} variant="body2">{s.severity[k]}: <Box component="b" sx={{ color: SEV_COL[j % SEV_COL.length] }}>{h.value!.weights[k]}</Box></Typography>
+                  ))}
+                  <Typography variant="body2">{fill(s.formula, { per: h.value.per })}</Typography>
+                  <Typography variant="body2">{s.passScore}: <Box component="b" sx={{ color: '#0E8A7E' }}>{h.value.passScore}</Box></Typography>
+                  {h.value.allow_user !== undefined && <Typography variant="body2" sx={{ fontWeight: 700 }}>{h.value.allow_user ? s.open_ : s.locked}</Typography>}
+                </Box>
               )}
               {h.value && (
                 <Button size="small" sx={{ mt: 0.5, minHeight: 30 }} onClick={() => setD({ ...h.value!, allow_user: h.value!.allow_user ?? true } as Scoring)}>{s.useValues}</Button>

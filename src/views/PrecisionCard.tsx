@@ -14,7 +14,6 @@ export default function PrecisionCard({ feedback }: { feedback: Record<string, {
   return (
     <Card data-testid="precision"><CardContent>
       <Typography sx={{ fontWeight: 800, mb: 0.5 }}>{s.precisionTitle}</Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2, lineHeight: 1.7 }}>{s.precisionHint}</Typography>
       <Donut center={{ value: `${Math.round(((found - dismissed) / found) * 100)}%`, label: s.precisionCorrect }} rows={[
         { label: s.precisionConfirmed, n: found - dismissed, color: '#0E8A7E' },
         { label: s.notError, n: dismissed, color: '#E5484D' },
@@ -25,7 +24,7 @@ export default function PrecisionCard({ feedback }: { feedback: Record<string, {
             <Typography sx={{ fontWeight: 700 }}>{s.cat[r.k] ?? r.k}</Typography>
             <Typography variant="body2">{s.errorsFoundLabel}: <b>{r.found}</b></Typography>
             <Typography variant="body2">{s.notError}: <Box component="span" sx={{ fontWeight: 800, color: col(r.rate) }}>{r.dismissed}</Box>
-              {' '}<Box component="span" sx={{ opacity: 0.7 }}>({f(s.precisionRate, { p: Math.round(r.rate * 100) })})</Box></Typography>
+              {' '}<Box component="span" sx={{ color: 'text.secondary' }}>({f(s.precisionRate, { p: Math.round(r.rate * 100) })})</Box></Typography>
           </Box>
         ))}
       </Stack>

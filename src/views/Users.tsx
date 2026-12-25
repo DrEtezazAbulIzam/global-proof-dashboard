@@ -114,7 +114,7 @@ export default function Users({ me, onAdd }: { me: User; onAdd: () => void }) {
             <CardContent sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', py: '14px !important' }}>
               <Serial n={i + 1} />
               <Avatar sx={{ bgcolor: 'primary.main', fontWeight: 800 }}>{(u.name || u.email)[0].toUpperCase()}</Avatar>
-              <Box sx={{ flex: 1, minWidth: 200 }}>
+              <Box sx={{ flex: 1, minWidth: { xs: '100%', sm: 200 } }}>
                 <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
                   <Typography sx={{ fontWeight: 800 }}>{u.name || '—'}</Typography>
                   {u.role === 'admin' && <Chip size="small" color="secondary" label={s.admin} />}
@@ -126,12 +126,13 @@ export default function Users({ me, onAdd }: { me: User; onAdd: () => void }) {
                 </Stack>
                 <Typography variant="body2" color="text.secondary" dir="ltr" sx={{ textAlign: 'start' }}>{u.email}</Typography>
                 <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mt: 0.5 }}>
-                  <Typography variant="caption" color="text.secondary">{s.reviewerCode}:</Typography>{codeChip(u)}
+                  <Typography variant="body2" color="text.secondary">{s.reviewerCode}:</Typography>{codeChip(u)}
                 </Stack>
                 <Stack sx={{ rowGap: 0.25, mt: 0.5 }}>
-                  {[[s.reportsCount, num(u.reports)], [s.devices, num(u.devices)], [s.joined, date(u.created_at)],
-                    ...(u.avg_check_seconds != null ? [[s.avgCheck, dur(s, u.avg_check_seconds)]] : [])].map(([k, v]) => (
-                    <Typography key={k} variant="caption" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>{k}: <b>{v}</b></Typography>
+                  {/* each fact on its own line, each value in its own colour */}
+                  {[[s.reportsCount, num(u.reports), '#703E98'], [s.devices, num(u.devices), '#0E8A7E'], [s.joined, date(u.created_at), '#D9730D'],
+                    ...(u.avg_check_seconds != null ? [[s.avgCheck, dur(s, u.avg_check_seconds), '#0091FF']] : [])].map(([k, v, col]) => (
+                    <Typography key={k} variant="body2" color="text.secondary">{k}: <Box component="b" sx={{ color: col }}>{v}</Box></Typography>
                   ))}
                 </Stack>
               </Box>
@@ -148,7 +149,7 @@ export default function Users({ me, onAdd }: { me: User; onAdd: () => void }) {
           <Typography variant="caption" color="text.secondary" dir="ltr" sx={{ display: 'block', mt: 1 }}>{code.trim() ? `GP-${code.trim().toUpperCase()}-01-26` : 'GP-01-26'}</Typography>
           {codeErr && <Alert severity="error" sx={{ mt: 1.5 }}>{codeErr}</Alert>}
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
+        <DialogActions sx={{ px: { xs: 2, sm: 3 }, pb: 2 }}>
           <Button color="inherit" onClick={() => setCodeFor(null)}>{s.close}</Button>
           <Button variant="contained" onClick={saveCode} data-testid="save-code">{s.saveCode}</Button>
         </DialogActions>

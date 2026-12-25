@@ -1,3 +1,4 @@
+import { FS } from '../theme';
 import Serial from './Serial';
 import { DataTable, ViewToggle, useView, type Column } from './DataTable';
 import { dur } from './common';
@@ -28,7 +29,7 @@ export default function Reports() {
   const stripe = (r: AdminReport) => (r.revoked ? STRIPE.revoked : r.passed ? STRIPE.passed : STRIPE.done);
   const cols: Column<AdminReport>[] = [
     { key: 'file', label: s.colFile, sort: (r) => r.file_name.toLowerCase(), render: (r) => <Box dir="ltr" sx={{ fontWeight: 700, textAlign: 'start', wordBreak: 'break-word', minWidth: 140 }}>{r.file_name}</Box> },
-    { key: 'ref', label: s.reference, sort: (r) => r.reference, nowrap: true, render: (r) => <Box dir="ltr" sx={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 12.5 }}>{r.reference}</Box> },
+    { key: 'ref', label: s.reference, sort: (r) => r.reference, nowrap: true, render: (r) => <Box dir="ltr" sx={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: FS.tiny }}>{r.reference}</Box> },
     { key: 'date', label: s.colDate, sort: (r) => r.report_date, nowrap: true, render: (r) => <bdi>{r.report_date}</bdi> },
     { key: 'reviewer', label: s.reviewer, sort: (r) => r.reviewer_name ?? '', render: (r) => r.reviewer_name },
     { key: 'owner', label: s.owner, sort: (r) => r.user_email ?? '', render: (r) => <bdi>{r.user_email}</bdi> },
@@ -62,12 +63,12 @@ export default function Reports() {
                   ? <Chip size="small" color="error" label={s.withdrawn} />
                   : <Chip size="small" color={r.passed ? 'success' : 'warning'} label={`${s.score} ${r.score} · ${r.passed ? s.passed : s.failed}`} />}
               </Stack>
-              <Typography variant="body2" dir="ltr" sx={{ textAlign: 'start', fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontSize: 13, opacity: 0.85 }}>{r.reference}</Typography>
+              <Typography variant="body2" dir="ltr" sx={{ textAlign: 'start', fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontSize: FS.small }}>{r.reference}</Typography>
               <Typography variant="body2" color="text.secondary"><bdi>{r.report_date}</bdi></Typography>
               <Typography variant="body2">{s.pages}: <Box component="span" sx={{ color: '#0E8A7E', fontWeight: 800 }}>{num(r.pages)}</Box></Typography>
               <Typography variant="body2">{s.words}: <Box component="span" sx={{ color: '#D9730D', fontWeight: 800 }}>{num(r.words)}</Box></Typography>
               {r.check_seconds != null && <Typography variant="body2">{s.checkTime}: <Box component="span" sx={{ color: '#0091FF', fontWeight: 800 }}>{dur(s, r.check_seconds)}</Box>
-                {r.check_platform && <Box component="span" sx={{ opacity: 0.7 }}> · {r.check_platform === 'android' ? s.devAndroid : r.check_platform === 'ios' ? s.devIos : s.devWeb}</Box>}</Typography>}
+                {r.check_platform && <Box component="span" sx={{ color: 'text.secondary' }}> · {r.check_platform === 'android' ? s.devAndroid : r.check_platform === 'ios' ? s.devIos : s.devWeb}</Box>}</Typography>}
               {r.server_seconds != null && <Typography variant="body2">{s.serverTime}: <Box component="span" sx={{ color: '#B57BD8', fontWeight: 800 }}>{dur(s, r.server_seconds)}</Box></Typography>}
               <Typography variant="body2" color="text.secondary">{s.reviewer}: {r.reviewer_name}</Typography>
               <Typography variant="body2" color="text.secondary">{s.owner}: <bdi>{r.user_email}</bdi></Typography>

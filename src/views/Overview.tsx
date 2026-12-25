@@ -1,3 +1,4 @@
+import { FS } from '../theme';
 import { useEffect, useState } from 'react';
 import { Box, Card, CardContent, Stack, Typography, alpha } from '@mui/material';
 import { api, type AdminStats, type Usage } from '../api';
@@ -126,10 +127,10 @@ export default function Overview({ go }: { go: (v: 'users' | 'reports' | 'messag
             {months.map((m) => (
               <Box key={m.month} sx={{ flex: '1 0 44px', maxWidth: 80, display: 'flex', flexDirection: 'column', alignItems: 'center', height: 1, justifyContent: 'flex-end' }}
                 title={`${m.month}: ${m.reports} · ${s.pages} ${m.pages} · ${s.errors} ${m.errors}`}>
-                <Typography sx={{ fontSize: 12, fontWeight: 700 }}>{m.reports}</Typography>
+                <Typography sx={{ fontSize: FS.tiny, fontWeight: 700 }}>{m.reports}</Typography>
                 <Box sx={{ width: '70%', height: `${(m.reports / maxMonth) * 120}px`, minHeight: 4, borderRadius: '8px 8px 2px 2px', opacity: m.reports ? 1 : 0.25,
                   backgroundImage: (t) => `linear-gradient(180deg, ${t.palette.primary.main}, ${alpha(t.palette.primary.main, 0.55)})` }} />
-                <Typography sx={{ fontSize: 11, opacity: 0.75, mt: 0.5 }}>{`${m.month.slice(5)}/${m.month.slice(0, 4)}`}</Typography>
+                <Typography sx={{ fontSize: FS.tiny, color: 'text.secondary', fontWeight: 600, mt: 0.5 }}>{`${m.month.slice(5)}/${m.month.slice(0, 4)}`}</Typography>
               </Box>
             ))}
           </Box>

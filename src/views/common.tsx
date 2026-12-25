@@ -1,3 +1,4 @@
+import { FS } from '../theme';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Box, Button, InputAdornment, Menu, MenuItem, TextField, Typography, alpha } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMoreRounded';
@@ -15,7 +16,7 @@ export function Tile({ label, value, onClick, testid, color }: { label: string; 
       bgcolor: (t) => (color ? alpha(color, 0.08) : alpha(t.palette.primary.main, 0.07)),
       '&:hover': onClick ? { bgcolor: (t) => (color ? alpha(color, 0.14) : alpha(t.palette.primary.main, 0.12)) } : {},
     }}>
-      <Typography sx={{ fontSize: 13, opacity: 0.8 }}>{label}</Typography>
+      <Typography sx={{ fontSize: FS.small, fontWeight: 700 }}>{label}</Typography>
       <Typography sx={{ fontSize: 28, fontWeight: 800, lineHeight: 1.4, color: color ?? 'inherit' }} dir="ltr" component="div" style={{ textAlign: 'start' }}>{value}</Typography>
     </Box>
   );
@@ -26,7 +27,7 @@ export function Bar({ label, value, max, color }: { label: string; value: number
   const { num } = useI18n();
   return (
     <Box sx={{ mb: 1.2 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, mb: 0.4 }}><span>{label}</span><b>{num(value)}</b></Box>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', fontSize: FS.text, mb: 0.4 }}><span>{label}</span><b>{num(value)}</b></Box>
       <Box sx={{ height: 10, borderRadius: 5, bgcolor: (t) => alpha(t.palette.primary.main, 0.08), overflow: 'hidden' }}>
         <Box sx={{ height: 1, width: `${max ? (value / max) * 100 : 0}%`, borderRadius: 5, bgcolor: color ?? 'primary.main', transition: 'width .6s' }} />
       </Box>
